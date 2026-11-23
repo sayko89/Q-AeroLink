@@ -4,7 +4,7 @@
 
 Bu repo, projenin tanıtım sitesini ve canlı simülasyon prototipini içerir. TÜBİTAK HANGAR BİGG programı kapsamında geliştirilmektedir.
 
-**Site:** https://sayko89.github.io/q-aerolink/
+**Site:** https://sayko89.github.io/Q-AeroLink/
 
 ## Yapı
 
