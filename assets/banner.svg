@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Q-AeroLink: İHA sürüleri için kuantum destekli haberleşme kaynak yönetimi">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7FA7C9" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="sweep" cx="900" cy="350" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB547" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFB547" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="380" fill="#0A0F16"/>
+  <rect width="1200" height="380" fill="url(#grid)"/>
+
+  <!-- radar -->
+  <g fill="none" stroke="#FFB547" stroke-opacity="0.12">
+    <path d="M620 350 A280 280 0 0 1 1180 350"/>
+    <path d="M720 350 A180 180 0 0 1 1080 350"/>
+    <path d="M820 350 A80 80 0 0 1 980 350"/>
+  </g>
+  <path d="M900 350 L1060 40 A350 350 0 0 1 1220 210 Z" fill="url(#sweep)"/>
+
+  <!-- jamming zone -->
+  <circle cx="760" cy="150" r="62" fill="#FF5D4A" fill-opacity="0.08" stroke="#FF5D4A" stroke-opacity="0.7" stroke-dasharray="6 6"/>
+  <text x="760" y="78" fill="#FF7A6A" font-family="IBM Plex Mono, Menlo, monospace" font-size="11" text-anchor="middle" letter-spacing="1.5">KARIŞTIRMA</text>
+
+  <!-- links -->
+  <g stroke-width="1.6">
+    <line x1="740" y1="160" x2="900" y2="342" stroke="#FF5D4A" stroke-dasharray="4 5" stroke-opacity="0.8"/>
+    <line x1="860" y1="110" x2="900" y2="342" stroke="#7FA7C9" stroke-opacity="0.7"/>
+    <line x1="980" y1="90" x2="900" y2="342" stroke="#FFB547" stroke-width="2.6"/>
+    <line x1="1080" y1="170" x2="900" y2="342" stroke="#5CD6A0" stroke-opacity="0.7"/>
+    <line x1="1010" y1="240" x2="900" y2="342" stroke="#C9A2F0" stroke-opacity="0.7"/>
+    <line x1="820" y1="250" x2="900" y2="342" stroke="#5CD6A0" stroke-opacity="0.7"/>
+  </g>
+
+  <!-- drones -->
+  <g>
+    <path d="M749 160 l-15 6 3 -6 -3 -6z" fill="#FF5D4A"/>
+    <path d="M869 110 l-15 6 3 -6 -3 -6z" fill="#7FA7C9"/>
+    <path d="M1089 170 l-15 6 3 -6 -3 -6z" fill="#5CD6A0"/>
+    <path d="M1019 240 l-15 6 3 -6 -3 -6z" fill="#C9A2F0"/>
+    <path d="M829 250 l-15 6 3 -6 -3 -6z" fill="#5CD6A0"/>
+    <circle cx="980" cy="90" r="17" fill="none" stroke="#FFB547" stroke-width="2"/>
+    <path d="M989 90 l-15 6 3 -6 -3 -6z" fill="#FFB547"/>
+    <text x="1004" y="74" fill="#FFB547" font-family="IBM Plex Mono, Menlo, monospace" font-size="11" letter-spacing="1.5">HEDEF</text>
+  </g>
+  <rect x="889" y="331" width="22" height="22" fill="#E6EDF5"/>
+  <rect x="895" y="337" width="10" height="10" fill="#0A0F16"/>
+
+  <!-- logo -->
+  <g transform="translate(72 92)">
+    <polygon points="30,4 54,18 54,42 30,56 6,42 6,18" fill="none" stroke="#FFB547" stroke-width="3"/>
+    <circle cx="30" cy="18" r="4.5" fill="#7FA7C9"/><circle cx="18" cy="38" r="4.5" fill="#7FA7C9"/><circle cx="42" cy="38" r="4.5" fill="#7FA7C9"/>
+    <path d="M30 18 L18 38 L42 38 Z" fill="none" stroke="#7FA7C9" stroke-width="2"/>
+    <circle cx="30" cy="31" r="3.8" fill="#FFB547"/>
+  </g>
+
+  <text x="72" y="210" fill="#E6EDF5" font-family="Chakra Petch, Segoe UI, Arial, sans-serif" font-weight="700" font-size="76" letter-spacing="1">Q-AeroLink</text>
+  <text x="74" y="252" fill="#C3CFDC" font-family="IBM Plex Sans, Segoe UI, Arial, sans-serif" font-size="22">Sürü büyüse de <tspan fill="#FFB547">bağlantı kopmasın.</tspan></text>
+  <text x="74" y="300" fill="#8FA0B5" font-family="IBM Plex Mono, Menlo, monospace" font-size="13" letter-spacing="2">İHA SÜRÜLERİ İÇİN KUANTUM DESTEKLİ HABERLEŞME KAYNAK YÖNETİMİ</text>
+</svg>

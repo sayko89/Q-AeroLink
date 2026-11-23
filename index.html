@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,15,22,.86);backdrop-f
 .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.04em}
 .brand small{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--mute);letter-spacing:.1em;border:1px solid var(--line);padding:2px 6px}
-.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;justify-content:center}
+.links{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;justify-content:center}
 .links a{text-decoration:none;font-size:14px;color:var(--mute);padding:8px 12px;white-space:nowrap;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .links a:hover,.links a.on{color:var(--ink);border-bottom-color:var(--amber)}
 .cta-s{font-family:var(--mono);font-size:13px;text-decoration:none;background:var(--amber);color:#1A1206;padding:9px 14px;white-space:nowrap;font-weight:500}
@@ -123,7 +123,7 @@ section{padding:96px 0;border-bottom:1px solid var(--line)}
 
 /* ---------- Simulation ---------- */
 .sim{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);background:var(--panel2)}
-.stagebox{position:relative;border-right:1px solid var(--line);display:flex;align-items:center;background:#0B121B}
+.stagebox{position:relative;border-right:1px solid var(--line);display:flex;align-items:flex-start;background:#0B121B}
 #sim{display:block;width:100%;height:auto;aspect-ratio:1000/620;cursor:grab;touch-action:none}
 #sim.drag{cursor:grabbing}
 .hint{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:12px;color:var(--mute);pointer-events:none}
@@ -765,7 +765,7 @@ const sc = () => SC[scName];
 function inZone(u){ return jamOn && Math.hypot(u.x-zone.x, u.y-zone.y) < zone.r; }
 function quality(u, ch, t){
   const dist = Math.hypot(u.x-GKI.x, u.y-GKI.y);
-  let q = Math.max(0.3, Math.min(1, 1.12 - dist/820));
+  let q = Math.max(0.55, Math.min(1, 1.15 - dist/1100));
   q *= 0.88 + 0.12*Math.sin(t*0.0011 + u.id*1.7 + ch*2.3);
   if (inZone(u) && sc().jamCh.includes(ch)) q *= 0.1;
   return q;
@@ -838,11 +838,11 @@ function metrics(thr){
   return {cd, lat, drop};
 }
 
-let shown = {cd:0, lat:0};
+let shown = {cd:0, lat:0, first:true};
 function setM(id, val, cls){ const el = document.getElementById(id); el.className = 'm ' + cls; el.querySelector('b').textContent = val; }
 function updatePanel(ms, mq){
   const cur = mode==='q' ? mq : ms;
-  shown.cd += (cur.cd - shown.cd)*0.15; shown.lat += (cur.lat - shown.lat)*0.15;
+  if(shown.first){ shown = {cd:cur.cd, lat:cur.lat}; } shown.cd += (cur.cd - shown.cd)*0.15; shown.lat += (cur.lat - shown.lat)*0.15;
   setM('kCrit', `%${Math.round(shown.cd)}`, shown.cd>85?'good':shown.cd>55?'warn':'bad');
   setM('kLat', `${Math.round(shown.lat)} ms`, shown.lat<150?'good':shown.lat<300?'warn':'bad');
   setM('kDrop', `${cur.drop}/${N}`, cur.drop===0?'good':cur.drop<3?'warn':'bad');
@@ -927,15 +927,18 @@ function draw(t, assign, thr){
   for(let ch=0; ch<s.K; ch++){ cx.fillStyle = CH_COL[ch]; cx.fillRect(W-200+ch*46, 18, 10, 10); cx.fillStyle='#8FA0B5'; cx.fillText('K'+(ch+1), W-186+ch*46, 27); }
 }
 
-let lastPanel = 0;
-function frame(now){
-  const t = now - t0;
+let lastPanel = -1e9;
+function move(t){
   uavs.forEach(u=>{
     const a = u.ph + (reduce ? 0 : t*0.001*u.sp);
     const nx = u.ox + Math.cos(a)*u.rx, ny = u.oy + Math.sin(a)*u.ry;
     if(u.x) u.hd = Math.atan2(ny-u.y, nx-u.x);
     u.x = nx; u.y = ny;
   });
+}
+function frame(now){
+  const t = now - t0;
+  move(t);
   if(t - lastCrit > 7000 || !lastCrit){ lastCrit = t || 1; critEvent(); }
   if(t - lastDecision > 900){ lastDecision = t; decide(t); }
   const staticAssign = uavs.map((u,i)=>i % sc().K);
@@ -965,7 +968,7 @@ function setScenario(name){
 }
 document.querySelectorAll('[data-sc]').forEach(b=> b.onclick = () => setScenario(b.dataset.sc));
 const nIn = document.getElementById('nUav'), nOut = document.getElementById('nOut');
-nIn.oninput = () => { N = +nIn.value; nOut.textContent = N; mkUavs(); assignQ = assignQ.slice(0,N); if(!uavs.some(u=>u.crit)) uavs[0].crit = true; };
+nIn.oninput = () => { N = +nIn.value; nOut.textContent = N; mkUavs(); move(performance.now()-t0); assignQ = assignQ.slice(0,N); if(!uavs.some(u=>u.crit)) uavs[0].crit = true; };
 document.getElementById('jam').onchange = e => { jamOn = e.target.checked; log(jamOn ? `${sc().jamLbl} etkin` : `${sc().jamLbl} kapatıldı`, jamOn?'r':'q'); };
 
 // drag zone
@@ -1002,8 +1005,8 @@ function route(){
   let id = (location.hash||'').slice(1);
   if(!views.some(v=>v.id===id)) id = 'genel';
   views.forEach(v=>v.classList.toggle('active', v.id===id));
-  navLinks.forEach(a=>{ const on = a.getAttribute('href')==='#'+id; a.classList.toggle('on', on); if(on){ a.setAttribute('aria-current','page'); a.scrollIntoView({block:'nearest',inline:'nearest'}); } else a.removeAttribute('aria-current'); });
-  window.scrollTo(0,0);
+  navLinks.forEach(a=>{ const on = a.getAttribute('href')==='#'+id; a.classList.toggle('on', on); if(on){ a.setAttribute('aria-current','page'); const L=a.parentElement; if(a.offsetLeft < L.scrollLeft || a.offsetLeft + a.offsetWidth > L.scrollLeft + L.clientWidth) L.scrollLeft = a.offsetLeft - 16; } else a.removeAttribute('aria-current'); });
+  window.scrollTo(0,0); requestAnimationFrame(()=>window.scrollTo(0,0));
   document.title = id==='genel' ? 'Q-AeroLink' : `${titles[id]} · Q-AeroLink`;
   if(id==='simulasyon') size();
   if(id==='genel') hSize();
@@ -1018,7 +1021,7 @@ document.getElementById('form').addEventListener('submit', e=>{
   msg.style.color='var(--ok)'; msg.textContent = `Teşekkürler ${name}. Bu prototipte form gönderilmez; görüşme için soldaki e-posta adreslerinden ekibe ulaşabilirsiniz.`;
 });
 
-mkTerrain(); mkUavs(); critEvent(); decide(0); route(); size(); addEventListener('resize', size);
+mkTerrain(); mkUavs(); move(0); critEvent(); decide(0); route(); size(); addEventListener('resize', size);
 log('Simülasyon başlatıldı · Q-AeroLink devrede', 'q');
 requestAnimationFrame(frame);
 })();
