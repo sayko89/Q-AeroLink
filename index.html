@@ -46,6 +46,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,15,22,.86);backdrop-f
 .links{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;justify-content:center}
 .links a{text-decoration:none;font-size:14px;color:var(--mute);padding:8px 12px;white-space:nowrap;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .links a:hover,.links a.on{color:var(--ink);border-bottom-color:var(--amber)}
+.lang{font-family:var(--mono);font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 10px;cursor:pointer;letter-spacing:.06em}
+.lang:hover{border-color:var(--steel)}
+.navr{display:flex;gap:8px;align-items:center}
 .cta-s{font-family:var(--mono);font-size:13px;text-decoration:none;background:var(--amber);color:#1A1206;padding:9px 14px;white-space:nowrap;font-weight:500}
 .nav{flex-wrap:wrap;height:auto;padding-top:12px;gap:4px 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;margin:0 -10px}.links a{padding:10px 10px 12px}
 .view{display:none}
@@ -310,7 +313,7 @@ footer .mono{font-size:12px}
       <a href="#yol">Yol haritası</a>
       <a href="#ekip">Ekip</a>
     </nav>
-    <a class="cta-s" href="#iletisim">Pilot görüşmesi</a>
+    <div class="navr"><button class="lang" id="langBtn" type="button" aria-label="Switch to English">EN</button><a class="cta-s" href="#iletisim">Pilot görüşmesi</a></div>
   </div>
 </header>
 
@@ -460,7 +463,7 @@ footer .mono{font-size:12px}
           </div>
           <div class="ctl"><label for="nUav">İHA sayısı</label><output id="nOut" for="nUav">10</output></div>
           <input type="range" id="nUav" min="4" max="18" value="10">
-          <div class="ctl"><label class="switch" for="jam"><input type="checkbox" id="jam" checked> <span id="jamLbl">Karıştırma bölgesi</span></label></div>
+          <div class="ctl"><label class="switch" for="jam"><input type="checkbox" id="jam" checked> <span id="jamLbl" data-noi18n>Karıştırma bölgesi</span></label></div>
         </div>
         <div class="blk">
           <span class="lbl">Anlık ölçüm</span>
@@ -688,6 +691,24 @@ footer .mono{font-size:12px}
 
 <script>
 (() => {
+const EN = {"PROTOTİP": "PROTOTYPE", "Genel bakış": "Overview", "Kimin için": "Who it's for", "Çözüm": "Solution", "Simülasyon": "Simulation", "Senaryolar": "Scenarios", "Farkımız": "Why us", "İş birliği": "Work with us", "Neden kuantum": "Why quantum", "Yol haritası": "Roadmap", "Ekip": "Team", "Pilot görüşmesi": "Book a pilot call", "Çift kullanımlı · İHA sürüleri için haberleşme kaynak yönetimi": "Dual-use · Communication resource management for UAV swarms", "Sürü büyüse de": "Bigger swarm,", "bağlantı kopmasın.": "same link.", "Q-AeroLink, aynı dar haberleşme kaynağını paylaşan İHA'lar arasında kanal, güç ve bant genişliğini anlık olarak yeniden dağıtan bir karar yazılımıdır.": "Q-AeroLink is decision software that reallocates channels, power and bandwidth in real time between UAVs sharing the same narrow communication resources.", "Simülasyonu çalıştır →": "Run the simulation →", "Pilot ortağı olun": "Become a pilot partner", "SİSTEM DURUMU": "SYSTEM STATUS", "● AKTİF GELİŞTİRME": "● IN ACTIVE DEVELOPMENT", "Çekirdek": "Core", "QUBO · QAOA + klasik": "QUBO · QAOA + classical", "Ürün tipi": "Product type", "Yazılım katmanı": "Software layer", "Hedef karar süresi": "Target decision time", "Kullanım": "Use cases", "Savunma · Afet · Enerji": "Defence · Disaster · Energy", "Aşama": "Stage", "MVP · Müşteri doğrulama": "MVP · Customer validation", "01 · Problem": "01 · Problem", "Araç sayısı arttıkça kanal daralıyor": "More aircraft, less channel", "Bir sürüdeki her İHA görüntü, telemetri ve komuta verisini aynı sınırlı kaynak üzerinden gönderir. Kaynak görev öncesinde sabit dağıtıldığında, koşullar değiştiği anda en kritik veri geride kalır.": "Every UAV in a swarm sends video, telemetry and command data over the same limited resource. When that resource is split up before the mission and left fixed, the most critical data falls behind the moment conditions change.", "Savunma": "Defence", "Karıştırma altında": "Under jamming", "Elektronik harp kanalları daraltır. Komuta bağlantısı ve hedef görüntüsü kesilir; kopmanın nedeni çoğu zaman ayırt edilemez.": "Electronic warfare narrows the channels. Command links and target video drop out, and the cause of the loss is often impossible to tell.", "Afet": "Disaster", "Şebeke çöktüğünde": "When the network fails", "/ 3.300 baz istasyonu": "/ 3,300 base stations", "6 Şubat depreminde Turkcell'in kapanan istasyonları. Arama-kurtarma İHA'ları geriye kalan dar telsiz kaynağını paylaşmak zorunda kalır.": "Turkcell stations knocked out in the 6 February 2023 earthquakes. Search-and-rescue UAVs must share the narrow radio capacity that remains.", "Operasyon": "Operations", "Elle yönetimde": "With manual control", "Operatör onlarca aracın öncelik ve kanal ayarına yetişemez. Araç sayısı arttıkça iş yükü ve hata riski büyür.": "An operator can't keep up with priorities and channels for dozens of aircraft. Workload and error risk grow with every vehicle added.", "02 · Kimin için": "02 · Who it's for", "Sorunu en çok yaşayan üç ekip": "The three teams who feel it most", "Her segmentte kaynağı yöneten kişinin günlük işini, onu zorlayan anı ve Q-AeroLink ile elde edeceği kazancı tanımladık. Odak segmentimiz savunmadır; sivil alanlar aynı çekirdeği kullanır.": "For each segment we describe the daily job of the person managing the resource, the moment that hurts, and what they gain with Q-AeroLink. Defence is our focus segment; civil uses run on the same core.", "S1 · ODAK SEGMENT": "S1 · FOCUS SEGMENT", "Haberleşme ve sistem entegrasyonu ekip lideri": "Communications and systems integration team lead", "Sürü sistemi geliştiren savunma-havacılık firması": "Defence and aerospace company building swarm systems", "Yaptığı iş": "Their job", "Çoklu İHA'nın veri linkini kabul testlerinden geçirmek": "Getting multi-UAV data links through acceptance testing", "Zorlandığı an": "Where it hurts", "Karıştırma altında bağlantı koptuğunda nedenini ayırt edememek": "Not knowing why a link dropped under jamming", "Kazancı": "What they gain", "Kritik akış korunur, kopmalar kayıt altına alınır, testler geçilir": "Critical streams stay up, dropouts are logged, tests are passed", "S2 · AFET": "S2 · DISASTER", "İHA ekip sorumlusu": "UAV team lead", "AFAD, il afet merkezleri, arama-kurtarma birimleri": "AFAD, provincial disaster centres, search-and-rescue units", "Enkaz alanında birden fazla İHA'yı aynı anda yönlendirmek": "Directing several UAVs over a collapse site at once", "Şebeke çökmüşken kritik görüntünün kuyrukta beklemesi": "Critical video stuck in a queue while the network is down", "Hayat belirtisi görüntüsü koordinasyon merkezine gecikmeden ulaşır": "Footage of signs of life reaches the coordination centre without delay", "S3 · ENERJİ": "S3 · ENERGY", "Hat denetimi operasyon sorumlusu": "Line inspection operations lead", "İletim ve dağıtım şirketleri, denetim hizmet firmaları": "Transmission and distribution companies, inspection service providers", "Uzun hat boyunca paralel denetim uçuşları planlamak": "Planning parallel inspection flights along long lines", "Arıza görüntüsünün girişimli kanalda kesilmesi": "Fault footage cutting out on a channel with interference", "Arıza kaydı kesintisiz gelir, ekip daha hızlı yönlendirilir": "Fault footage arrives intact and crews are dispatched faster", "03 · Çözüm": "03 · Solution", "Mevcut altyapının üstünde çalışan karar katmanı": "A decision layer on top of existing infrastructure", "Q-AeroLink yeni bir telsiz ya da veri linki değildir. Mevcut veri linklerinden ve yer kontrol istasyonundan aldığı veriyle, kaynağın kime ne kadar verileceğine saniyenin altında karar verir.": "Q-AeroLink is not a new radio or data link. Using data from existing links and the ground control station, it decides in under a second who gets how much of the resource.", "GİRDİ": "INPUT", "Sürü durumu": "Swarm state", "Her İHA'nın kanal kalitesi, konumu, enerjisi ve görev önceliği": "Each UAV's channel quality, position, energy and mission priority", "MODEL": "MODEL", "QUBO formülasyonu": "QUBO formulation", "Kanal, güç ve bant ataması tek bir optimizasyon problemine dönüşür": "Channel, power and bandwidth allocation becomes a single optimisation problem", "ÇÖZÜCÜ": "SOLVER", "QAOA + klasik": "QAOA + classical", "Kuantum çözüm, klasik çözücülerle aynı anda karşılaştırılır": "The quantum solution is benchmarked against classical solvers side by side", "ÇIKTI": "OUTPUT", "Anlık karar": "Real-time decision", "Yeni kanal, güç ve bant atamaları veri linkine uygulanır": "New channel, power and bandwidth assignments are applied to the data link", "Donanımdan bağımsız: Q-AeroLink, İHA üreticilerinin mevcut platformlarına entegrasyonla eklenen bir yazılım olarak tasarlanmaktadır.": "Hardware-agnostic: Q-AeroLink is being designed as software that integrates into UAV makers' existing platforms.", "04 · Canlı prototip": "04 · Live prototype", "Statik plan ile Q-AeroLink'i yan yana görün": "See a static plan and Q-AeroLink side by side", "Kırmızı bölgeyi sürükleyin, araç sayısını artırın ve modu değiştirin. Kritik görev üstlenen İHA'ların verisinin yerine ulaşma oranını iki yöntemde karşılaştırın.": "Drag the red zone, add aircraft and switch modes. Compare how much of the critical UAVs’ data gets through under each method.", "Kırmızı bölgeyi sürükleyerek taşıyın": "Drag the red zone to move it", "Karar modu": "Decision mode", "Statik plan": "Static plan", "Senaryo": "Scenario", "Enerji": "Energy", "İHA sayısı": "Number of UAVs", "Karıştırma bölgesi": "Jamming zone", "Anlık ölçüm": "Live metrics", "Kritik veri teslim": "Critical data delivered", "Ort. gecikme": "Avg. latency", "Yetersiz bağlantı": "Weak links", "Karar süresi": "Decision time", "Statik": "Static", "Karar günlüğü": "Decision log", "Temsili prototip: Sayılar basitleştirilmiş bir kanal modelinden üretilir ve gerçek saha ölçümü değildir. Bu demoda karar motoru, QUBO probleminin klasik sezgisel bir yaklaşımıyla çalışır.": "Illustrative prototype: the numbers come from a simplified channel model, not field measurements. In this demo the decision engine uses a classical heuristic approximation of the QUBO problem.", "05 · Kullanım senaryoları": "05 · Use cases", "Tek çekirdek, üç sahada aynı soru": "One core, the same question in three fields", "Her senaryoda aynı problem çözülür: sınırlı kaynak, değişen koşullar ve o an en önemli olan veri. Senaryoyu seçin, ardından simülasyonda deneyin.": "Every scenario solves the same problem: limited resources, changing conditions and the data that matters most right now. Pick a scenario, then try it in the simulation.", "Savunma · Sınır keşfi": "Defence · Border reconnaissance", "Afet · Arama-kurtarma": "Disaster · Search and rescue", "Enerji · Hat denetimi": "Energy · Line inspection", "Karıştırma altında 12 İHA'lık keşif": "A 12-UAV reconnaissance under jamming", "Kullanıcı: Sürü sistemi geliştiren savunma firmasının haberleşme ekibi ve yer kontrol operatörü": "User: the communications team and ground control operator at a defence company building swarm systems", "Sınır hattında keşif yapan bir sürü, elektronik harp riski olan bir bölgeden geçiyor. Bant genişliği kısıtlı ve araçlardan biri hedef tespit ediyor.": "A swarm on border reconnaissance passes through an area at risk of electronic warfare. Bandwidth is tight, and one aircraft detects a target.", "Simülasyonda dene →": "Try it in the simulation →", "Durum": "Situation", "12 İHA, 4 kanalı paylaşarak sürekli görüntü aktarıyor.": "12 UAVs stream video continuously over 4 shared channels.", "Sorun": "Problem", "Karıştırma iki kanalı bozuyor. Statik planda o kanallardaki araçların görüntüsü donuyor, hedef görüntüsü de bunlar arasında.": "Jamming corrupts two channels. Under the static plan, video from the aircraft on them freezes, including the target footage.", "Bozulan kanaldaki araçları temiz kanallara taşır, hedefi gören İHA'ya önceliği ve en geniş bandı verir, rutin taramayı düşürür.": "Moves aircraft off the jammed channels, gives the UAV that sees the target priority and the most bandwidth, and scales back routine sweeps.", "Sonuç": "Outcome", "Komuta bağlantısı korunur, hedef görüntüsü kesintisiz ulaşır, operatör elle ayar yapmaz.": "The command link holds, target video gets through without a break, and the operator adjusts nothing by hand.", "Deprem sonrası, şebeke yokken arama": "After an earthquake, searching without a network", "Kullanıcı: AFAD ve arama-kurtarma birimlerinin İHA ekip sorumlusu": "User: the UAV team lead at AFAD or a search-and-rescue unit", "Cep şebekesi çökmüş bir bölgede birden fazla kurumun İHA'sı aynı anda uçuyor. Hepsi dar bir telsiz kaynağını paylaşıyor.": "UAVs from several agencies fly at once over an area where the mobile network is down. They all share a narrow radio resource.", "Termal kamera taşıyan İHA'lar enkaz alanını tarıyor; kaynak 3 dar kanaldan ibaret.": "UAVs with thermal cameras sweep the collapse site; the resource is just 3 narrow channels.", "Bir İHA enkaz altında olası bir hayat belirtisi görüyor, ama görüntüsü rutin yayınlarla aynı kuyrukta bekliyor.": "One UAV spots a possible sign of life under the rubble, but its video waits in the same queue as routine streams.", "O aracın akışını öne alır, en temiz kanala taşır, diğer araçların çözünürlüğünü geçici olarak düşürür.": "Moves that aircraft's stream to the front and onto the cleanest channel, and temporarily lowers the others' resolution.", "Kritik görüntü koordinasyon merkezine gecikmeden ulaşır, ekip yönlendirmesi hızlanır.": "The critical footage reaches the coordination centre without delay, and teams are directed faster.", "Uzun iletim hattında eşzamanlı denetim": "Simultaneous inspection of a long transmission line", "Kullanıcı: Hat denetimi yapan kurumların İHA operasyon sorumlusu": "User: the UAV operations lead at a line inspection company", "Yüksek gerilim hattı boyunca birden fazla İHA canlı yayın yapıyor. Hattın elektromanyetik etkisi bazı kanallarda kaliteyi düşürüyor.": "Several UAVs stream live along a high-voltage line. The line's electromagnetic field degrades some channels.", "İHA'lar hat kesitlerini paralel olarak denetliyor.": "UAVs inspect sections of the line in parallel.", "Arıza bulunan kesitin görüntüsü, girişimin yoğun olduğu kanalda kesiliyor.": "Footage of the faulty section cuts out on the channel with heavy interference.", "Arızayı gören aracı girişimden etkilenmeyen kanala alır ve önceliklendirir.": "Moves the aircraft that sees the fault to a clean channel and prioritises it.", "Arıza görüntüsü ekiplere kesintisiz ulaşır, müdahale süresi kısalır.": "Fault footage reaches crews without a break, and response time drops.", "06 · Farkımız": "06 · Why us", "Bugünkü yöntemler bağlantıyı sağlıyor, kararı vermiyor": "Today’s methods provide the link, not the decision", "Q-AeroLink mevcut veri linklerinin yerini almaz; onların üstünde, kaynağı göreve göre dağıtan eksik katmanı tamamlar.": "Q-AeroLink doesn't replace existing data links. It adds the missing layer on top of them that shares the resource according to the mission.", "Ölçüt": "Criterion", "Statik kanal planı": "Static channel plan", "Kural tabanlı QoS": "Rule-based QoS", "Operatör müdahalesi": "Operator intervention", "Koşul değişince güncellenir": "Updates when conditions change", "Hayır": "No", "Kısmen": "Partly", "Gecikmeli": "Delayed", "Evet": "Yes", ", saniyenin altında hedefiyle": ", targeting under a second", "Aynı sınıftaki akışlar arasında öncelik": "Prioritises between streams of the same class", "Elle": "Manual", ", görev önceliğine göre": ", by mission priority", "Kalite, güç ve bandı birlikte optimize eder": "Optimises quality, power and bandwidth together", ", tek QUBO modeli": ", one QUBO model", "Araç sayısıyla ölçeklenir": "Scales with swarm size", "Sınırlı": "Limited", "Test ediliyor": "Being tested", "(5 / 10 / 20 İHA)": "(5 / 10 / 20 UAVs)", "Mevcut donanımla çalışır": "Works with existing hardware", ", yazılım entegrasyonu": ", software integration", "07 · Birlikte çalışalım": "07 · Let's work together", "Üç iş birliği modeli": "Three ways to work with us", "Ürünü sahadaki ihtiyaçla birlikte şekillendirmek istiyoruz. Ekibinizin hazır olduğu düzeyde başlayabiliriz; her model bir sonrakine geçiş için zemin hazırlar.": "We want to shape the product around real field needs. We can start at whatever level your team is ready for; each model lays the groundwork for the next.", "1 · KEŞİF": "1 · DISCOVERY", "Görüşme ve ihtiyaç analizi": "Interview and needs analysis", "30 dakikalık bir görüşmede sürünüzdeki haberleşme sorunlarını dinliyoruz. Sonunda size, sizin senaryonuza göre hazırlanmış bir simülasyon raporu gönderiyoruz.": "In a 30-minute call we listen to the communication problems in your swarm. Afterwards we send you a simulation report built around your scenario.", "SİZE DÖNÜŞÜ": "WHAT YOU GET", "Mevcut yapınızın darboğaz analizi, ücretsiz": "A free bottleneck analysis of your current setup", "2 · PİLOT": "2 · PILOT", "Simülasyonda ortak deneme": "Joint trial in simulation", "Anonimleştirilmiş kanal ve görev verinizle Q-AeroLink'i kendi senaryonuzda çalıştırıyor, statik plan ve kural tabanlı QoS ile karşılaştırıyoruz.": "We run Q-AeroLink on your own scenario with anonymised channel and mission data, and compare it with a static plan and rule-based QoS.", "Ölçülmüş iyileşme raporu ve erken erişim": "A measured improvement report and early access", "3 · ENTEGRASYON": "3 · INTEGRATION", "Platforma yazılım lisansı": "Software licence for your platform", "Karar katmanını yer kontrol yazılımınıza ya da veri linki yöneticinize entegre ediyoruz. Lisans ve entegrasyon desteği birlikte sunulur.": "We integrate the decision layer into your ground control software or data link manager. Licence and integration support come together.", "Sahada çalışan, test edilmiş karar katmanı": "A tested decision layer running in the field", "Görüşme": "Interview", "Ekibinizden bir haberleşme ya da operasyon sorumlusuyla 30 dakika": "30 minutes with a communications or operations lead on your team", "Veri": "Data", "Anonim kanal kalitesi ya da bağlantı kopma kayıtları": "Anonymised channel quality or link-drop logs", "Test ortamı": "Test environment", "Simülatör ya da yer kontrol yazılımında deneme imkânı": "A chance to try it in your simulator or ground control software", "Yönlendirme": "Introductions", "Bu sorunu yaşayan başka bir ekibe tanıştırma": "An introduction to another team facing this problem", "08 · Neden kuantum": "08 · Why quantum", "Kuantumu iddia olarak değil, ölçülen bir seçenek olarak kullanıyoruz": "We treat quantum as an option to measure, not a claim", "Kaynak dağıtımı, araç ve kanal sayısı arttıkça olasılıkları hızla büyüyen bir problemdir. Bu yüzden kuantum optimizasyonu doğal bir aday. Ama hangi yöntemin sahada kullanılacağına ölçüm karar verir.": "The number of possible allocations grows rapidly with every aircraft and channel added, which makes quantum optimisation a natural candidate. But measurement decides which method runs in the field.", "Problemin doğası": "The nature of the problem", "Kanal, güç ve bant ataması bir QUBO problemi olarak yazılabilir. Bu form doğrudan QAOA gibi kuantum algoritmalarına verilebilir.": "Channel, power and bandwidth allocation can be written as a QUBO problem, a form that can be passed directly to quantum algorithms such as QAOA.", "Hibrit yaklaşım": "A hybrid approach", "Aynı problemi QAOA ile ve klasik çözücülerle çözüp sonuçları yan yana raporluyoruz. Hangisi daha iyiyse sistemde o çalışır.": "We solve the same problem with QAOA and with classical solvers and report the results side by side. Whichever performs better is what runs.", "Açık soru": "Open question", "Kararın 500 ms altında üretilmesi bugünkü kuantum donanımla mümkün mü? Bunu henüz doğrulamadık; ilk test hedeflerimizden biri.": "Can today's quantum hardware produce a decision in under 500 ms? We haven't verified this yet; it is one of our first test goals.", "09 · Yol haritası": "09 · Roadmap", "Önce doğrulama, sonra saha": "Validate first, then go to the field", "Varsayımlarımızı müşteriyle konuşarak test ediyor, her görüşmeden sonra bu tabloyu güncelliyoruz.": "We test our assumptions by talking to customers and update this table after every interview.", "● Şimdi": "● Now", "Doğrulama": "Validation", "Savunma ve afet tarafında müşteri görüşmeleri": "Customer interviews in defence and disaster response", "Simülasyon prototipi": "Simulation prototype", "SWOT ve iş modeli güncellemeleri": "SWOT and business model updates", "Sonraki": "Next", "Teknik kanıt": "Technical proof", "QAOA ve klasik çözücü karşılaştırması": "QAOA vs classical solver benchmark", "500 ms karar süresi testi": "500 ms decision time test", "Gerçekçi kanal modeliyle simülasyon": "Simulation with a realistic channel model", "Ardından": "After that", "Pilot": "Pilot", "Bir İHA üreticisiyle entegrasyon denemesi": "Integration trial with a UAV maker", "Saha verisiyle performans ölçümü": "Performance measurement with field data", "Lisans modelinin test edilmesi": "Testing the licensing model", "Kod": "Code", "Test ettiğimiz varsayım": "Assumption we're testing", "Nasıl": "How", "Kanal yetersizliği görev başarısını etkileyen, sık ve ölçülebilir bir sorun": "Channel shortage is a frequent, measurable problem that affects mission success", "En az 10 sektör profesyoneliyle görüşme": "Interviews with at least 10 industry professionals", "Müşteriler yalnızca yazılımdan oluşan bir çözüme lisans ödemeye razı": "Customers are willing to pay a licence for a software-only solution", "Görüşmelerde bütçe ve pilot niyeti": "Budget and pilot intent in interviews", "Kaynak tahsis kararı 500 ms altında üretilebilir": "An allocation decision can be produced in under 500 ms", "QAOA ve klasik çözücü süre ölçümü": "Timing QAOA against classical solvers", "Sırada": "Up next", "Başarı ölçütü:": "Success criterion:", "5, 10 ve 20 İHA'lık sürülerde paket kaybı ve gecikmede statik plana göre en az %10 iyileşme.": "At least 10% better packet loss and latency than a static plan in swarms of 5, 10 and 20 UAVs.", "10 · Ekip": "10 · Team", "Yazılım, haberleşme ve optimizasyon": "Software, communications and optimisation", "Periapsis ekibinden, TÜBİTAK HANGAR BİGG programında yer alan üç kişilik çekirdek ekip.": "A three-person core team from Periapsis, part of the TÜBİTAK HANGAR BİGG programme.", "Proje yürütücüsü · Uçak-Uzay Mühendisliği": "Project lead · Aerospace Engineering", "Periapsis SİHA ve Kuantum takımlarının kurucusu. ASTARTE ve Tanyeli SİHA uçuş testleri, TEKNOFEST Savaşan İHA finalisti. ArduPilot/SITL, LoRa telemetri.": "Founder of the Periapsis UAV and quantum teams. Flight tests with ASTARTE and Tanyeli SİHA; TEKNOFEST Fighting UAV finalist. ArduPilot/SITL, LoRa telemetry.", "Yazılım Mühendisliği · Kuantum takım kaptanı": "Software Engineering · Quantum team captain", "Treomind büyük veri stajı, afet İHA'sı SİSİ proje lideri. SSB Kuantum Algoritma Yarışması mansiyonu. Python, Qiskit/PennyLane, TRUBA HPC.": "Big data internship at Treomind; project lead of the SİSİ disaster UAV. Honourable mention, SSB Quantum Algorithm Competition. Python, Qiskit/PennyLane, TRUBA HPC.", "Elektrik-Elektronik Mühendisliği": "Electrical-Electronics Engineering", "ASTARTE aviyonik ekibi, QUBO modelleme. SSB Kuantum Algoritma Yarışması finalisti. TRUBA HPC (SLURM), Teensy ve LoRa.": "ASTARTE avionics team, QUBO modelling. Finalist, SSB Quantum Algorithm Competition. TRUBA HPC (SLURM), Teensy and LoRa.", "11 · Pilot görüşmesi": "11 · Pilot call", "Sürünüzde bu sorunu yaşıyor musunuz?": "Does your swarm have this problem?", "Çoklu İHA geliştiren ya da kullanan ekiplerle 30 dakikalık görüşmeler yapıyoruz. Amacımız satış değil, sahadaki sorunu doğru anlamak.": "We hold 30-minute calls with teams that build or operate multiple UAVs. We're not selling; we want to understand the problem in the field.", "Doğrudan ulaşın:": "Contact us directly:", "Ad soyad": "Full name", "Kurum": "Organisation", "Alanınız": "Your field", "Savunma / sürü sistemi geliştirme": "Defence / swarm system development", "Afet ve arama-kurtarma": "Disaster and search and rescue", "Enerji hattı denetimi": "Power line inspection", "Diğer": "Other", "Nasıl katkı sağlayabilirsiniz?": "How could you contribute?", "30 dakikalık görüşme": "A 30-minute call", "Anonim veri paylaşımı": "Sharing anonymised data", "Pilot deneme": "A pilot trial", "Başka bir ekibe yönlendirme": "An introduction to another team", "Kısaca yaşadığınız sorun": "Your problem, briefly", "Görüşme talep et": "Request a call", "Q-AeroLink · TÜBİTAK HANGAR BİGG programı kapsamında geliştirilen girişim": "Q-AeroLink · A startup developed within the TÜBİTAK HANGAR BİGG programme", "PROTOTİP v0.1 · 2026": "PROTOTYPE v0.1 · 2026", "← Önceki": "← Previous", "Sonraki →": "Next →", "Pilot görüşmesi ": "Pilot call"};
+let lang = 'tr';
+try { lang = localStorage.getItem('qa-lang') || (/^tr/i.test(navigator.language||'tr') ? 'tr' : 'en'); } catch(e) {}
+const L = (tr, en) => lang==='en' ? en : tr;
+function applyLang(){
+  document.documentElement.lang = lang;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode:n=>{
+    const p = n.parentElement; if(!p || p.closest('script,style,svg,[data-noi18n],#log')) return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }});
+  for(let n; (n = w.nextNode());){
+    if(n.__tr === undefined) n.__tr = n.nodeValue;
+    const key = n.__tr.replace(/\s+/g,' ').trim(), en = EN[key];
+    if(lang==='en' && en){ const lead = n.__tr.match(/^\s*/)[0], trail = n.__tr.match(/\s*$/)[0]; n.nodeValue = lead + en + trail; }
+    else n.nodeValue = n.__tr;
+  }
+  const b = document.getElementById('langBtn'); b.textContent = lang==='en' ? 'TR' : 'EN'; b.setAttribute('aria-label', lang==='en' ? 'Türkçeye geç' : 'Switch to English');
+  document.getElementById('sim').setAttribute('aria-label', L("İHA sürüsü haberleşme simülasyonu: İHA'lar, yer kontrol istasyonu ve karıştırma bölgesi", 'UAV swarm communication simulation: UAVs, ground control station and jamming zone'));
+}
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- Hero network ---------------- */
@@ -721,9 +742,9 @@ hSize(); addEventListener('resize', hSize); requestAnimationFrame(hDraw);
 /* ---------------- Simulation ---------------- */
 const W = 1000, H = 620, GKI = {x:500, y:584};
 const SC = {
-  savunma:{K:4, C:5, jamCh:[0,1], zone:'KARIŞTIRMA BÖLGESİ', crit:'HEDEF TESPİTİ', jamLbl:'Karıştırma bölgesi', tint:'#0B121B'},
-  afet:   {K:3, C:4, jamCh:[0],   zone:'PARAZİT / YOĞUNLUK', crit:'ENKAZ ALTI SİNYAL', jamLbl:'Parazit bölgesi', tint:'#0E1119'},
-  enerji: {K:4, C:6, jamCh:[0,2], zone:'EMI · YÜKSEK GERİLİM', crit:'HAT ARIZASI', jamLbl:'Elektromanyetik girişim', tint:'#0B1219'}
+  savunma:{K:4, C:5, jamCh:[0,1], zone:'KARIŞTIRMA BÖLGESİ', crit:'HEDEF TESPİTİ', jamLbl:'Karıştırma bölgesi', zoneEn:'JAMMING ZONE', critEn:'TARGET DETECTED', jamLblEn:'Jamming zone', nameEn:'Border reconnaissance', tint:'#0B121B'},
+  afet:   {K:3, C:4, jamCh:[0],   zone:'PARAZİT / YOĞUNLUK', crit:'ENKAZ ALTI SİNYAL', jamLbl:'Parazit bölgesi', zoneEn:'INTERFERENCE / CONGESTION', critEn:'SIGNAL UNDER RUBBLE', jamLblEn:'Interference zone', nameEn:'Earthquake search and rescue', tint:'#0E1119'},
+  enerji: {K:4, C:6, jamCh:[0,2], zone:'EMI · YÜKSEK GERİLİM', crit:'HAT ARIZASI', jamLbl:'Elektromanyetik girişim', zoneEn:'EMI · HIGH VOLTAGE', critEn:'LINE FAULT', jamLblEn:'Electromagnetic interference', nameEn:'Line inspection', tint:'#0B1219'}
 };
 const CH_COL = ['#7FA7C9','#5CD6A0','#C9A2F0','#E9D29A'];
 const cv = document.getElementById('sim'), cx = cv.getContext('2d');
@@ -807,8 +828,8 @@ function decide(t){
   });
   next.forEach((ch,i)=>{
     if(assignQ[i] !== undefined && assignQ[i] !== ch && mode==='q'){
-      const why = inZone(uavs[i]) && sc().jamCh.includes(assignQ[i]) ? 'bozulan kanaldan çıkarıldı' : (uavs[i].crit ? 'öncelikli akış' : 'yük dengeleme');
-      log(`İHA-${pad(i+1)} K${assignQ[i]+1}→K${ch+1} · ${why}`, uavs[i].crit ? 'w' : 'q');
+      const why = inZone(uavs[i]) && sc().jamCh.includes(assignQ[i]) ? L('bozulan kanaldan çıkarıldı','moved off degraded channel') : (uavs[i].crit ? L('öncelikli akış','priority stream') : L('yük dengeleme','load balancing'));
+      log(`${L('İHA','UAV')}-${pad(i+1)} K${assignQ[i]+1}→K${ch+1} · ${why}`, uavs[i].crit ? 'w' : 'q');
     }
   });
   assignQ = next;
@@ -827,7 +848,7 @@ let lastCrit = 1;
 function critEvent(){
   uavs.forEach(u=>u.crit=false);
   const k = N > 10 ? 2 : 1;
-  for(let j=0;j<k;j++){ const u = uavs[Math.floor(Math.random()*N)]; u.crit = true; log(`İHA-${pad(u.id+1)} ${sc().crit} · öncelik yükseltildi`, 'w'); }
+  for(let j=0;j<k;j++){ const u = uavs[Math.floor(Math.random()*N)]; u.crit = true; log(`${L('İHA','UAV')}-${pad(u.id+1)} ${L(sc().crit, sc().critEn)} · ${L('öncelik yükseltildi','priority raised')}`, 'w'); }
 }
 
 function metrics(thr){
@@ -846,7 +867,7 @@ function updatePanel(ms, mq){
   setM('kCrit', `%${Math.round(shown.cd)}`, shown.cd>85?'good':shown.cd>55?'warn':'bad');
   setM('kLat', `${Math.round(shown.lat)} ms`, shown.lat<150?'good':shown.lat<300?'warn':'bad');
   setM('kDrop', `${cur.drop}/${N}`, cur.drop===0?'good':cur.drop<3?'warn':'bad');
-  setM('kDec', mode==='q' ? `${decMs} ms` : 'Sabit', mode==='q' ? (decMs<500?'good':'bad') : '');
+  setM('kDec', mode==='q' ? `${decMs} ms` : L('Sabit','Fixed'), mode==='q' ? (decMs<500?'good':'bad') : '');
   document.getElementById('bS').style.setProperty('--w', ms.cd+'%'); document.getElementById('vS').textContent = '%'+Math.round(ms.cd);
   document.getElementById('bQ').style.setProperty('--w', mq.cd+'%'); document.getElementById('vQ').textContent = '%'+Math.round(mq.cd);
 }
@@ -879,8 +900,8 @@ function draw(t, assign, thr){
     cx.fillStyle = 'rgba(255,93,74,0.10)'; cx.beginPath(); cx.arc(zone.x,zone.y,zone.r,0,7); cx.fill();
     cx.strokeStyle = 'rgba(255,93,74,0.75)'; cx.setLineDash([6,6]); cx.lineWidth=1.5; cx.beginPath(); cx.arc(zone.x,zone.y,zone.r+pul,0,7); cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
     cx.fillStyle = '#FF7A6A'; cx.font = '500 12px "IBM Plex Mono", monospace'; cx.textAlign='center';
-    cx.fillText(s.zone, zone.x, zone.y - zone.r - 10);
-    cx.fillText('Bozulan: ' + s.jamCh.map(c=>'K'+(c+1)).join(', '), zone.x, zone.y+4);
+    cx.fillText(L(s.zone, s.zoneEn), zone.x, zone.y - zone.r - 10);
+    cx.fillText(L('Bozulan: ','Degraded: ') + s.jamCh.map(c=>'K'+(c+1)).join(', '), zone.x, zone.y+4);
   }
 
   // links
@@ -903,26 +924,26 @@ function draw(t, assign, thr){
     if(u.crit){
       const rr = 15 + (reduce?0:Math.sin(t/220)*3);
       cx.strokeStyle = '#FFB547'; cx.lineWidth=2; cx.beginPath(); cx.arc(u.x,u.y,rr,0,7); cx.stroke(); cx.lineWidth=1;
-      cx.fillStyle='#FFB547'; cx.fillText(sc().crit, u.x+20, u.y-14);
+      cx.fillStyle='#FFB547'; cx.fillText(L(sc().crit, sc().critEn), u.x+20, u.y-14);
     }
     cx.save(); cx.translate(u.x,u.y); cx.rotate(u.hd);
     cx.fillStyle = thr[i] >= 0.4 ? CH_COL[assign[i]] : '#FF5D4A';
     cx.beginPath(); cx.moveTo(9,0); cx.lineTo(-6,6); cx.lineTo(-3,0); cx.lineTo(-6,-6); cx.closePath(); cx.fill();
     cx.restore();
-    cx.fillStyle = '#C3CFDC'; cx.fillText(`İHA-${pad(i+1)} K${assign[i]+1}`, u.x+12, u.y+4);
+    cx.fillStyle = '#C3CFDC'; cx.fillText(`${L('İHA','UAV')}-${pad(i+1)} K${assign[i]+1}`, u.x+12, u.y+4);
   });
 
   // GKİ
   cx.fillStyle = '#E6EDF5'; cx.fillRect(GKI.x-11,GKI.y-11,22,22);
   cx.fillStyle = '#0A0F16'; cx.fillRect(GKI.x-5,GKI.y-5,10,10);
-  cx.fillStyle = '#E6EDF5'; cx.textAlign='center'; cx.font='600 12px "IBM Plex Mono", monospace'; cx.fillText('YER KONTROL', GKI.x, GKI.y-20);
+  cx.fillStyle = '#E6EDF5'; cx.textAlign='center'; cx.font='600 12px "IBM Plex Mono", monospace'; cx.fillText(L('YER KONTROL','GROUND CONTROL'), GKI.x, GKI.y-20);
 
   // HUD
   cx.textAlign = 'left'; cx.font = '600 13px "IBM Plex Mono", monospace';
   cx.fillStyle = mode==='q' ? '#FFB547' : '#8FA0B5';
-  cx.fillText(mode==='q' ? '■ MOD: Q-AEROLINK · DİNAMİK ATAMA' : '■ MOD: STATİK PLAN · SABİT KANAL', 16, 26);
+  cx.fillText(mode==='q' ? L('■ MOD: Q-AEROLINK · DİNAMİK ATAMA','■ MODE: Q-AEROLINK · DYNAMIC ALLOCATION') : L('■ MOD: STATİK PLAN · SABİT KANAL','■ MODE: STATIC PLAN · FIXED CHANNELS'), 16, 26);
   cx.fillStyle = '#8FA0B5'; cx.font = '400 12px "IBM Plex Mono", monospace';
-  cx.fillText(`${s.K} kanal × ${s.C} Mbps · ${N} İHA`, 16, 46);
+  cx.fillText(`${s.K} ${L('kanal','channels')} × ${s.C} Mbps · ${N} ${L('İHA','UAVs')}`, 16, 46);
   // legend
   for(let ch=0; ch<s.K; ch++){ cx.fillStyle = CH_COL[ch]; cx.fillRect(W-200+ch*46, 18, 10, 10); cx.fillStyle='#8FA0B5'; cx.fillText('K'+(ch+1), W-186+ch*46, 27); }
 }
@@ -954,22 +975,22 @@ function setMode(m){
   mode = m;
   document.getElementById('mStatic').setAttribute('aria-pressed', m==='static');
   document.getElementById('mQ').setAttribute('aria-pressed', m==='q');
-  log(m==='q' ? 'Q-AeroLink karar motoru devrede' : 'Statik plana geçildi · kanallar sabit', m==='q'?'q':'r');
+  log(m==='q' ? L('Q-AeroLink karar motoru devrede','Q-AeroLink decision engine on') : L('Statik plana geçildi · kanallar sabit','Switched to static plan · channels fixed'), m==='q'?'q':'r');
 }
 document.getElementById('mStatic').onclick = () => setMode('static');
 document.getElementById('mQ').onclick = () => setMode('q');
 function setScenario(name){
   scName = name;
   document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sc===name));
-  document.getElementById('jamLbl').textContent = sc().jamLbl;
+  document.getElementById('jamLbl').textContent = L(sc().jamLbl, sc().jamLblEn);
   assignQ = uavs.map((u,i)=> i % sc().K);
   if(name==='afet'){ zone = {x:560,y:240,r:130}; } else if(name==='enerji'){ zone = {x:640,y:230,r:115}; } else { zone = {x:330,y:250,r:120}; }
-  mkTerrain(); critEvent(); log(`Senaryo: ${({savunma:'Sınır keşfi',afet:'Deprem arama-kurtarma',enerji:'Hat denetimi'})[name]}`, 'q');
+  mkTerrain(); critEvent(); log(`${L('Senaryo','Scenario')}: ${lang==='en' ? sc().nameEn : ({savunma:'Sınır keşfi',afet:'Deprem arama-kurtarma',enerji:'Hat denetimi'})[name]}`, 'q');
 }
 document.querySelectorAll('[data-sc]').forEach(b=> b.onclick = () => setScenario(b.dataset.sc));
 const nIn = document.getElementById('nUav'), nOut = document.getElementById('nOut');
 nIn.oninput = () => { N = +nIn.value; nOut.textContent = N; mkUavs(); move(performance.now()-t0); assignQ = assignQ.slice(0,N); if(!uavs.some(u=>u.crit)) uavs[0].crit = true; };
-document.getElementById('jam').onchange = e => { jamOn = e.target.checked; log(jamOn ? `${sc().jamLbl} etkin` : `${sc().jamLbl} kapatıldı`, jamOn?'r':'q'); };
+document.getElementById('jam').onchange = e => { jamOn = e.target.checked; log(jamOn ? L(`${sc().jamLbl} etkin`, `${sc().jamLblEn} on`) : L(`${sc().jamLbl} kapatıldı`, `${sc().jamLblEn} off`), jamOn?'r':'q'); };
 
 // drag zone
 let dragging = false;
@@ -1007,7 +1028,7 @@ function route(){
   views.forEach(v=>v.classList.toggle('active', v.id===id));
   navLinks.forEach(a=>{ const on = a.getAttribute('href')==='#'+id; a.classList.toggle('on', on); if(on){ a.setAttribute('aria-current','page'); const L=a.parentElement; if(a.offsetLeft < L.scrollLeft || a.offsetLeft + a.offsetWidth > L.scrollLeft + L.clientWidth) L.scrollLeft = a.offsetLeft - 16; } else a.removeAttribute('aria-current'); });
   window.scrollTo(0,0); requestAnimationFrame(()=>window.scrollTo(0,0));
-  document.title = id==='genel' ? 'Q-AeroLink' : `${titles[id]} · Q-AeroLink`;
+  document.title = id==='genel' ? 'Q-AeroLink' : `${L(titles[id], EN[titles[id]]||titles[id])} · Q-AeroLink`;
   if(id==='simulasyon') size();
   if(id==='genel') hSize();
 }
@@ -1017,12 +1038,14 @@ addEventListener('hashchange', route);
 document.getElementById('form').addEventListener('submit', e=>{
   e.preventDefault();
   const name = document.getElementById('fName').value.trim(), msg = document.getElementById('formMsg');
-  if(!name){ msg.style.color='var(--red)'; msg.textContent='Lütfen adınızı yazın.'; document.getElementById('fName').focus(); return; }
-  msg.style.color='var(--ok)'; msg.textContent = `Teşekkürler ${name}. Bu prototipte form gönderilmez; görüşme için soldaki e-posta adreslerinden ekibe ulaşabilirsiniz.`;
+  if(!name){ msg.style.color='var(--red)'; msg.textContent=L('Lütfen adınızı yazın.','Please enter your name.'); document.getElementById('fName').focus(); return; }
+  msg.style.color='var(--ok)'; msg.textContent = L(`Teşekkürler ${name}. Bu prototipte form gönderilmez; görüşme için soldaki e-posta adreslerinden ekibe ulaşabilirsiniz.`, `Thank you, ${name}. This prototype does not send the form; please reach the team at the email addresses on the left.`);
 });
 
 mkTerrain(); mkUavs(); move(0); critEvent(); decide(0); route(); size(); addEventListener('resize', size);
-log('Simülasyon başlatıldı · Q-AeroLink devrede', 'q');
+document.getElementById('langBtn').onclick = () => { lang = lang==='en' ? 'tr' : 'en'; try{ localStorage.setItem('qa-lang', lang); }catch(e){} applyLang(); document.getElementById('jamLbl').textContent = L(sc().jamLbl, sc().jamLblEn); route(); };
+applyLang(); document.getElementById('jamLbl').textContent = L(sc().jamLbl, sc().jamLblEn);
+log(L('Simülasyon başlatıldı · Q-AeroLink devrede','Simulation started · Q-AeroLink on'), 'q');
 requestAnimationFrame(frame);
 })();
 </script>

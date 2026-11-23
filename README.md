@@ -37,7 +37,7 @@
 
 ## What's inside
 
-- **Tabbed single-page site** (in Turkish). Each tab has its own link, e.g. `#simulasyon`.
+- **Tabbed single-page site** in Turkish and English (EN/TR switch in the header). Each tab has its own link, e.g. `#simulasyon`.
 - **Live simulation** comparing a static channel plan with Q-AeroLink's dynamic allocation across three scenarios: defence, disaster response and power-line inspection. Drag the jamming zone, change the swarm size and switch modes.
 - **GitHub Pages deployment** on every push to `main`.
 
