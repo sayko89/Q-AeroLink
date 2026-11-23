@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-AeroLink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: tek sayfa, taktik ekran (HUD) dili; ortada canlı simülasyon. Tek tema: gece operasyon ekranı. */
+:root{
+  --bg:#0A0F16;
+  --panel:#101823;
+  --panel2:#0D141D;
+  --line:#1E2A3A;
+  --ink:#E6EDF5;
+  --mute:#8FA0B5;
+  --amber:#FFB547;
+  --steel:#7FA7C9;
+  --red:#FF5D4A;
+  --ok:#5CD6A0;
+  --display:'Chakra Petch', 'Segoe UI', sans-serif;
+  --body:'IBM Plex Sans', 'Segoe UI', Roboto, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+p{margin:0}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--amber)}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(10,15,22,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.04em}
+.brand small{font-family:var(--mono);font-weight:400;font-size:11px;color:var(--mute);letter-spacing:.1em;border:1px solid var(--line);padding:2px 6px}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;justify-content:center}
+.links a{text-decoration:none;font-size:14px;color:var(--mute);padding:8px 12px;white-space:nowrap;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.links a:hover,.links a.on{color:var(--ink);border-bottom-color:var(--amber)}
+.cta-s{font-family:var(--mono);font-size:13px;text-decoration:none;background:var(--amber);color:#1A1206;padding:9px 14px;white-space:nowrap;font-weight:500}
+.nav{flex-wrap:wrap;height:auto;padding-top:12px;gap:4px 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;margin:0 -10px}.links a{padding:10px 10px 12px}
+.view{display:none}
+.view.active{display:block;animation:viewIn .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}}
+main section.view{border-bottom:none;min-height:calc(100vh - 110px)}
+.hero.view{padding:0}
+.pager{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pager a{font-family:var(--mono);font-size:14px;text-decoration:none;color:var(--mute);display:flex;flex-direction:column;gap:4px;padding:8px 0}
+.pager a b{font-family:var(--display);font-size:22px;color:var(--ink);font-weight:600}
+.pager a:hover b{color:var(--amber)}
+.contact .pager{grid-column:1/-1}
+.pager a.next{text-align:right;margin-left:auto}
+.tour{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-bottom:64px}
+.tcard{border:1px solid var(--line);margin-left:-1px;padding:16px 18px;text-decoration:none;font-family:var(--display);font-weight:600;font-size:17px;background:rgba(13,20,29,.82);display:flex;flex-direction:column;gap:6px;transition:background .2s,border-color .2s}
+.tcard span{font-family:var(--mono);font-size:12px;color:var(--amber);font-weight:400}
+.tcard:hover{background:#16202D;border-color:var(--steel);z-index:1}
+@media (max-width:860px){.tour{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard{margin-top:-1px}}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;letter-spacing:.04em;padding:14px 20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+.btn:hover{border-color:var(--steel);transform:translateY(-1px)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:#1A1206;font-weight:500}
+.btn.pri:hover{background:#FFC46B}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero .wrap:not(.tour){position:relative;padding-top:96px;padding-bottom:88px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:end}
+.hero h1{font-size:clamp(40px,5.2vw,68px);font-weight:700;letter-spacing:-.005em;margin-top:22px}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .sub{font-size:20px;color:#C3CFDC;max-width:34ch;margin-top:22px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.readout{border:1px solid var(--line);background:rgba(13,20,29,.82);font-family:var(--mono);font-size:13px}
+.readout div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px;border-top:1px solid var(--line)}
+.readout div:first-child{border-top:none;color:var(--amber);letter-spacing:.12em}
+.readout span:last-child{color:var(--ink)}
+.readout span:first-child{color:var(--mute)}
+@media (max-width:860px){.hero .wrap:not(.tour){grid-template-columns:1fr;padding-top:64px}}
+.load{animation:load .8s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.44s}
+@keyframes load{from{opacity:0;transform:translateY(16px)}}
+
+/* ---------- Sections ---------- */
+section{padding:96px 0;border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:48px}
+.head h2{font-size:clamp(32px,4vw,48px);margin-top:16px}
+.head p{color:var(--mute);max-width:56ch}
+@media (max-width:860px){.head{grid-template-columns:1fr;gap:16px}}
+
+/* Problem */
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.pcell{padding:32px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:14px;background:var(--panel2)}
+.pcell:first-child{border-left:none}
+.pcell .tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--steel);text-transform:uppercase}
+.pcell h3{font-size:24px}
+.pcell p{color:var(--mute)}
+.pcell .fig{font-family:var(--display);font-size:44px;font-weight:700;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
+.pcell .fig small{font-size:16px;color:var(--mute);font-weight:500;font-family:var(--body)}
+@media (max-width:860px){.pgrid{grid-template-columns:1fr}.pcell{border-left:none;border-top:1px solid var(--line)}.pcell:first-child{border-top:none}}
+
+/* Pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:relative}
+.stage{border:1px solid var(--line);padding:28px 24px;background:var(--panel2);position:relative;margin-left:-1px;display:flex;flex-direction:column;gap:12px}
+.stage.core{background:#0E2027;border-color:#245563;z-index:1}
+.stage .n{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.14em}
+.stage h3{font-size:22px}
+.stage p{font-size:15px;color:var(--mute)}
+.stage .pulse{position:absolute;top:50%;right:-7px;width:12px;height:12px;background:var(--amber);transform:translateY(-50%) rotate(45deg);z-index:2}
+.stage:last-child .pulse{display:none}
+.flowline{height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:flow 2.6s linear infinite;margin-top:-1px}
+@keyframes flow{from{background-position:-40% 0}to{background-position:140% 0}}
+.note{margin-top:28px;display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-left:3px solid var(--amber);background:var(--panel2);color:#C3CFDC;max-width:760px}
+@media (max-width:860px){.pipe{grid-template-columns:1fr}.stage{margin-left:0;margin-top:-1px}.stage .pulse{top:auto;bottom:-7px;right:50%;transform:translateX(50%) rotate(45deg)}}
+
+/* ---------- Simulation ---------- */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);background:var(--panel2)}
+.stagebox{position:relative;border-right:1px solid var(--line);display:flex;align-items:center;background:#0B121B}
+#sim{display:block;width:100%;height:auto;aspect-ratio:1000/620;cursor:grab;touch-action:none}
+#sim.drag{cursor:grabbing}
+.hint{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:12px;color:var(--mute);pointer-events:none}
+.side{display:flex;flex-direction:column}
+.blk{padding:18px 20px;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:none}
+.lbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line)}
+.seg button{font-family:var(--mono);font-size:13px;padding:11px 8px;background:transparent;color:var(--mute);border:none;cursor:pointer;transition:background .25s,color .25s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--amber);color:#1A1206;font-weight:500}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.three button[aria-pressed="true"]{background:var(--steel);color:#08111A}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:14px}
+.ctl output{font-family:var(--mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--red)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.m{background:var(--panel2);padding:12px 14px}
+.m b{display:block;font-family:var(--display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:600}
+.m span{font-size:12px;color:var(--mute)}
+.m.good b{color:var(--ok)}.m.warn b{color:var(--amber)}.m.bad b{color:var(--red)}
+.cmp{margin-top:14px;display:flex;flex-direction:column;gap:8px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:88px 1fr 44px;align-items:center;gap:10px}
+.bar i{display:block;height:8px;background:var(--line);position:relative}
+.bar i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:var(--c,var(--steel));transition:width .6s ease}
+.bar em{font-style:normal;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.log{font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--mute);height:150px;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.log div{animation:logIn .35s ease both}
+.log .q{color:var(--steel)}.log .w{color:var(--amber)}.log .r{color:var(--red)}
+@keyframes logIn{from{opacity:0;transform:translateX(-6px)}}
+.disclaim{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+@media (max-width:980px){.sim{grid-template-columns:1fr}.stagebox{border-right:none;border-bottom:1px solid var(--line);min-height:0}}
+
+/* ---------- Scenarios ---------- */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font-family:var(--display);font-size:18px;font-weight:600;background:transparent;color:var(--mute);border:none;border-bottom:3px solid transparent;padding:14px 22px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--amber)}
+.panel{display:none;padding-top:36px}
+.panel.show{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+.panel h3{font-size:30px}
+.panel .who{font-family:var(--mono);font-size:13px;color:var(--steel);margin-top:14px;letter-spacing:.04em}
+.panel .intro p{color:#C3CFDC;margin-top:16px}
+.steps{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.steps li{position:relative;padding:0 0 22px 28px}
+.steps li::before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;background:var(--bg);border:2px solid var(--steel);transform:rotate(45deg)}
+.steps li.hot::before{border-color:var(--amber);background:var(--amber)}
+.steps b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.steps li.hot b{color:var(--amber)}
+@media (max-width:860px){.panel.show{grid-template-columns:1fr;gap:28px}}
+
+/* Quantum honesty */
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.qcard{border-top:2px solid var(--steel);padding-top:20px;display:flex;flex-direction:column;gap:10px}
+.qcard.open{border-top-color:var(--amber)}
+.qcard h3{font-size:22px}
+.qcard p{color:var(--mute)}
+@media (max-width:860px){.qgrid{grid-template-columns:1fr}}
+
+/* Roadmap */
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.rstep{padding:28px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.rstep:first-child{border-left:none;background:#14130E}
+.rstep .st{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rstep:first-child .st{color:var(--amber)}
+.rstep h3{font-size:22px}
+.rstep ul{margin:0;padding-left:18px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+@media (max-width:860px){.road{grid-template-columns:1fr}.rstep{border-left:none;border-top:1px solid var(--line)}.rstep:first-child{border-top:none}}
+
+/* Personas */
+.pers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pc{border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column}
+.pc header{position:static;background:none;backdrop-filter:none;border-bottom:1px solid var(--line);padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.pc header .seg-k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--amber)}
+.pc header h3{font-size:21px}
+.pc header p{font-size:14px;color:var(--mute)}
+.pc dl{margin:0;padding:18px 22px 22px;display:grid;gap:14px}
+.pc dt{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.pc dd{margin:2px 0 0;font-size:15px;color:#C3CFDC}
+.pc dd.gain{color:var(--ok)}
+.pc.focus{border-color:#5A4A2A}
+@media (max-width:860px){.pers{grid-template-columns:1fr}}
+
+/* Comparison */
+.tblwrap{overflow-x:auto;border:1px solid var(--line)}
+table.cmpt{width:100%;border-collapse:collapse;min-width:720px;font-size:15px}
+.cmpt th,.cmpt td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmpt thead th{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--panel2);font-weight:500}
+.cmpt thead th.us{color:#1A1206;background:var(--amber)}
+.cmpt tbody th{font-weight:500;color:var(--ink);width:24%}
+.cmpt td{color:var(--mute)}
+.cmpt td.us{color:var(--ink);background:rgba(255,181,71,.06)}
+.yes{color:var(--ok);font-family:var(--mono)}.no{color:var(--red);font-family:var(--mono)}.mid{color:var(--amber);font-family:var(--mono)}
+
+/* Collaboration */
+.collab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line)}
+.co{padding:28px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;background:var(--panel2)}
+.co:first-child{border-left:none}
+.co .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--steel)}
+.co h3{font-size:22px}
+.co p{color:var(--mute);font-size:15px}
+.co .give{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:#C3CFDC}
+.co .give b{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--amber);display:block;margin-bottom:4px;font-weight:500}
+.asks{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ask{border-top:2px solid var(--amber);padding-top:14px}
+.ask b{font-family:var(--display);font-size:18px;display:block;margin-bottom:4px}
+.ask span{font-size:14px;color:var(--mute)}
+@media (max-width:860px){.collab{grid-template-columns:1fr}.co{border-left:none;border-top:1px solid var(--line)}.co:first-child{border-top:none}.asks{grid-template-columns:1fr 1fr}}
+
+/* Validation status */
+.valid{margin-top:28px;border:1px solid var(--line);background:var(--panel2)}
+.vrow{display:grid;grid-template-columns:80px minmax(0,1.4fr) minmax(0,1fr) 140px;gap:18px;padding:14px 20px;border-top:1px solid var(--line);align-items:center;font-size:15px}
+.vrow:first-child{border-top:none;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.vrow .code{font-family:var(--mono);color:var(--amber)}
+.vrow .how{color:var(--mute);font-size:14px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:4px 8px;border:1px solid;justify-self:start;text-transform:uppercase}
+.chip.test{color:var(--amber);border-color:rgba(255,181,71,.5)}
+.chip.wait{color:var(--mute);border-color:var(--line)}
+.crit{margin-top:16px;font-size:15px;color:#C3CFDC}
+.crit b{color:var(--amber);font-weight:500}
+@media (max-width:860px){.vrow{grid-template-columns:60px 1fr}.vrow .how,.vrow:first-child span:nth-child(n+3){display:none}.vrow .chip{grid-column:2}}
+
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;text-transform:none;letter-spacing:0;font-family:var(--body);font-size:15px;color:var(--ink)}
+.checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.checks input{width:17px;height:17px;accent-color:var(--amber)}
+fieldset{border:1px solid var(--line);padding:14px 16px;margin:0}
+legend{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 6px}
+@media (max-width:560px){.checks{grid-template-columns:1fr}}
+
+/* Team */
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.person{border:1px solid var(--line);padding:24px;display:flex;gap:16px;align-items:flex-start;background:var(--panel2)}
+.person > div:last-child{display:flex;flex-direction:column;gap:8px;min-width:0}
+.person .role{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--amber)}
+.person .mail{font-family:var(--mono);font-size:13px;color:var(--steel);text-decoration:none;overflow-wrap:anywhere;margin-top:4px}
+.person .mail:hover{text-decoration:underline}
+.avatar{width:56px;height:56px;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#1A1206;background:var(--amber);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.person:nth-child(2) .avatar{background:var(--steel);color:#08111A}
+.person:nth-child(3) .avatar{background:var(--ok);color:#06150F}
+.person h3{font-size:20px}
+.person p{font-size:14px;color:var(--mute)}
+@media (max-width:860px){.team{grid-template-columns:1fr}}
+
+/* Contact */
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+input[type=text],input[type=email],select,textarea{font:inherit;font-size:16px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:12px 14px}
+input:focus,select:focus,textarea:focus{border-color:var(--amber);outline:none}
+textarea{min-height:110px;resize:vertical}
+.formmsg{grid-column:1/-1;font-family:var(--mono);font-size:13px;color:var(--ok);min-height:20px}
+@media (max-width:860px){.contact{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+
+footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .mono{font-size:12px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#genel" aria-label="Q-AeroLink ana sayfa">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><polygon points="15,2 27,9 27,21 15,28 3,21 3,9" fill="none" stroke="#FFB547" stroke-width="2"/><circle cx="15" cy="9" r="2.4" fill="#7FA7C9"/><circle cx="9" cy="19" r="2.4" fill="#7FA7C9"/><circle cx="21" cy="19" r="2.4" fill="#7FA7C9"/><path d="M15 9 L9 19 L21 19 Z" fill="none" stroke="#7FA7C9" stroke-width="1.2"/><circle cx="15" cy="15.6" r="2" fill="#FFB547"/></svg>
+      Q-AeroLink <small>PROTOTİP</small>
+    </a>
+    <nav class="links" aria-label="Bölümler">
+      <a href="#genel">Genel bakış</a>
+      <a href="#problem">Problem</a>
+      <a href="#kimin-icin">Kimin için</a>
+      <a href="#cozum">Çözüm</a>
+      <a href="#simulasyon">Simülasyon</a>
+      <a href="#senaryolar">Senaryolar</a>
+      <a href="#fark">Farkımız</a>
+      <a href="#is-birligi">İş birliği</a>
+      <a href="#kuantum">Neden kuantum</a>
+      <a href="#yol">Yol haritası</a>
+      <a href="#ekip">Ekip</a>
+    </nav>
+    <a class="cta-s" href="#iletisim">Pilot görüşmesi</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero view" id="genel">
+  <canvas id="heroNet" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow load">Çift kullanımlı · İHA sürüleri için haberleşme kaynak yönetimi</p>
+      <h1 class="load d1">Sürü büyüse de<br><em>bağlantı kopmasın.</em></h1>
+      <p class="sub load d2">Q-AeroLink, aynı dar haberleşme kaynağını paylaşan İHA'lar arasında kanal, güç ve bant genişliğini anlık olarak yeniden dağıtan bir karar yazılımıdır.</p>
+      <div class="actions load d3">
+        <a class="btn pri" href="#simulasyon">Simülasyonu çalıştır →</a>
+        <a class="btn" href="#is-birligi">Pilot ortağı olun</a>
+      </div>
+    </div>
+    <div class="readout load d4" aria-label="Proje durumu">
+      <div><span>SİSTEM DURUMU</span><span>● AKTİF GELİŞTİRME</span></div>
+      <div><span>Program</span><span>TÜBİTAK HANGAR BİGG</span></div>
+      <div><span>Çekirdek</span><span>QUBO · QAOA + klasik</span></div>
+      <div><span>Ürün tipi</span><span>Yazılım katmanı</span></div>
+      <div><span>Hedef karar süresi</span><span>&lt; 500 ms</span></div>
+      <div><span>Kullanım</span><span>Savunma · Afet · Enerji</span></div>
+      <div><span>Aşama</span><span>MVP · Müşteri doğrulama</span></div>
+    </div>
+  </div>
+  <div class="wrap tour">
+    <a href="#problem" class="tcard"><span>01</span>Problem</a>
+    <a href="#kimin-icin" class="tcard"><span>02</span>Kimin için</a>
+    <a href="#cozum" class="tcard"><span>03</span>Çözüm</a>
+    <a href="#simulasyon" class="tcard"><span>04</span>Simülasyon</a>
+    <a href="#senaryolar" class="tcard"><span>05</span>Senaryolar</a>
+    <a href="#is-birligi" class="tcard"><span>07</span>İş birliği</a>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="view" id="problem">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">01 · Problem</p><h2>Araç sayısı arttıkça kanal daralıyor</h2></div>
+      <p>Bir sürüdeki her İHA görüntü, telemetri ve komuta verisini aynı sınırlı kaynak üzerinden gönderir. Kaynak görev öncesinde sabit dağıtıldığında, koşullar değiştiği anda en kritik veri geride kalır.</p>
+    </div>
+    <div class="pgrid">
+      <div class="pcell">
+        <span class="tag">Savunma</span>
+        <h3>Karıştırma altında</h3>
+        <p>Elektronik harp kanalları daraltır. Komuta bağlantısı ve hedef görüntüsü kesilir; kopmanın nedeni çoğu zaman ayırt edilemez.</p>
+      </div>
+      <div class="pcell">
+        <span class="tag">Afet</span>
+        <h3>Şebeke çöktüğünde</h3>
+        <p class="fig">1.600<small> / 3.300 baz istasyonu</small></p>
+        <p>6 Şubat depreminde Turkcell'in kapanan istasyonları. Arama-kurtarma İHA'ları geriye kalan dar telsiz kaynağını paylaşmak zorunda kalır.</p>
+      </div>
+      <div class="pcell">
+        <span class="tag">Operasyon</span>
+        <h3>Elle yönetimde</h3>
+        <p>Operatör onlarca aracın öncelik ve kanal ayarına yetişemez. Araç sayısı arttıkça iş yükü ve hata riski büyür.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONAS -->
+<section class="view" id="kimin-icin">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">02 · Kimin için</p><h2>Sorunu en çok yaşayan üç ekip</h2></div>
+      <p>Her segmentte kaynağı yöneten kişinin günlük işini, onu zorlayan anı ve Q-AeroLink ile elde edeceği kazancı tanımladık. Odak segmentimiz savunmadır; sivil alanlar aynı çekirdeği kullanır.</p>
+    </div>
+    <div class="pers">
+      <article class="pc focus">
+        <header><span class="seg-k">S1 · ODAK SEGMENT</span><h3>Haberleşme ve sistem entegrasyonu ekip lideri</h3><p>Sürü sistemi geliştiren savunma-havacılık firması</p></header>
+        <dl>
+          <div><dt>Yaptığı iş</dt><dd>Çoklu İHA'nın veri linkini kabul testlerinden geçirmek</dd></div>
+          <div><dt>Zorlandığı an</dt><dd>Karıştırma altında bağlantı koptuğunda nedenini ayırt edememek</dd></div>
+          <div><dt>Kazancı</dt><dd class="gain">Kritik akış korunur, kopmalar kayıt altına alınır, testler geçilir</dd></div>
+        </dl>
+      </article>
+      <article class="pc">
+        <header><span class="seg-k">S2 · AFET</span><h3>İHA ekip sorumlusu</h3><p>AFAD, il afet merkezleri, arama-kurtarma birimleri</p></header>
+        <dl>
+          <div><dt>Yaptığı iş</dt><dd>Enkaz alanında birden fazla İHA'yı aynı anda yönlendirmek</dd></div>
+          <div><dt>Zorlandığı an</dt><dd>Şebeke çökmüşken kritik görüntünün kuyrukta beklemesi</dd></div>
+          <div><dt>Kazancı</dt><dd class="gain">Hayat belirtisi görüntüsü koordinasyon merkezine gecikmeden ulaşır</dd></div>
+        </dl>
+      </article>
+      <article class="pc">
+        <header><span class="seg-k">S3 · ENERJİ</span><h3>Hat denetimi operasyon sorumlusu</h3><p>İletim ve dağıtım şirketleri, denetim hizmet firmaları</p></header>
+        <dl>
+          <div><dt>Yaptığı iş</dt><dd>Uzun hat boyunca paralel denetim uçuşları planlamak</dd></div>
+          <div><dt>Zorlandığı an</dt><dd>Arıza görüntüsünün girişimli kanalda kesilmesi</dd></div>
+          <div><dt>Kazancı</dt><dd class="gain">Arıza kaydı kesintisiz gelir, ekip daha hızlı yönlendirilir</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="view" id="cozum">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">03 · Çözüm</p><h2>Mevcut altyapının üstünde çalışan karar katmanı</h2></div>
+      <p>Q-AeroLink yeni bir telsiz ya da veri linki değildir. Mevcut veri linklerinden ve yer kontrol istasyonundan aldığı veriyle, kaynağın kime ne kadar verileceğine saniyenin altında karar verir.</p>
+    </div>
+    <div class="pipe">
+      <div class="stage"><span class="n">GİRDİ</span><h3>Sürü durumu</h3><p>Her İHA'nın kanal kalitesi, konumu, enerjisi ve görev önceliği</p><span class="pulse" aria-hidden="true"></span></div>
+      <div class="stage core"><span class="n">MODEL</span><h3>QUBO formülasyonu</h3><p>Kanal, güç ve bant ataması tek bir optimizasyon problemine dönüşür</p><span class="pulse" aria-hidden="true"></span></div>
+      <div class="stage core"><span class="n">ÇÖZÜCÜ</span><h3>QAOA + klasik</h3><p>Kuantum çözüm, klasik çözücülerle aynı anda karşılaştırılır</p><span class="pulse" aria-hidden="true"></span></div>
+      <div class="stage"><span class="n">ÇIKTI</span><h3>Anlık karar</h3><p>Yeni kanal, güç ve bant atamaları veri linkine uygulanır</p></div>
+    </div>
+    <div class="flowline" aria-hidden="true"></div>
+    <p class="note"><span class="mono" style="color:var(--amber)">▲</span> Donanımdan bağımsız: Q-AeroLink, İHA üreticilerinin mevcut platformlarına entegrasyonla eklenen bir yazılım olarak tasarlanmaktadır.</p>
+  </div>
+</section>
+
+<!-- SIMULATION -->
+<section class="view" id="simulasyon">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">04 · Canlı prototip</p><h2>Statik plan ile Q-AeroLink'i yan yana görün</h2></div>
+      <p>Kırmızı bölgeyi sürükleyin, araç sayısını artırın ve modu değiştirin. Kritik görev üstlenen İHA'ların verisinin yerine ulaşma oranını iki yöntemde karşılaştırın.</p>
+    </div>
+
+    <div class="sim">
+      <div class="stagebox">
+        <canvas id="sim" aria-label="İHA sürüsü haberleşme simülasyonu: İHA'lar, yer kontrol istasyonu ve karıştırma bölgesi"></canvas>
+        <p class="hint">Kırmızı bölgeyi sürükleyerek taşıyın</p>
+      </div>
+      <div class="side">
+        <div class="blk">
+          <span class="lbl">Karar modu</span>
+          <div class="seg" role="group" aria-label="Karar modu">
+            <button id="mStatic" aria-pressed="false">Statik plan</button>
+            <button id="mQ" aria-pressed="true">Q-AeroLink</button>
+          </div>
+        </div>
+        <div class="blk">
+          <span class="lbl">Senaryo</span>
+          <div class="seg three" role="group" aria-label="Senaryo">
+            <button data-sc="savunma" aria-pressed="true">Savunma</button>
+            <button data-sc="afet" aria-pressed="false">Afet</button>
+            <button data-sc="enerji" aria-pressed="false">Enerji</button>
+          </div>
+          <div class="ctl"><label for="nUav">İHA sayısı</label><output id="nOut" for="nUav">10</output></div>
+          <input type="range" id="nUav" min="4" max="18" value="10">
+          <div class="ctl"><label class="switch" for="jam"><input type="checkbox" id="jam" checked> <span id="jamLbl">Karıştırma bölgesi</span></label></div>
+        </div>
+        <div class="blk">
+          <span class="lbl">Anlık ölçüm</span>
+          <div class="metrics">
+            <div class="m" id="kCrit"><b>–</b><span>Kritik veri teslim</span></div>
+            <div class="m" id="kLat"><b>–</b><span>Ort. gecikme</span></div>
+            <div class="m" id="kDrop"><b>–</b><span>Yetersiz bağlantı</span></div>
+            <div class="m" id="kDec"><b>–</b><span>Karar süresi</span></div>
+          </div>
+          <div class="cmp" aria-label="Kritik veri teslim karşılaştırması">
+            <div class="bar"><span>Statik</span><i id="bS" style="--c:#8FA0B5"></i><em id="vS">–</em></div>
+            <div class="bar"><span>Q-AeroLink</span><i id="bQ" style="--c:#FFB547"></i><em id="vQ">–</em></div>
+          </div>
+        </div>
+        <div class="blk">
+          <span class="lbl">Karar günlüğü</span>
+          <div class="log" id="log" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <p class="disclaim">Temsili prototip: Sayılar basitleştirilmiş bir kanal modelinden üretilir ve gerçek saha ölçümü değildir. Bu demoda karar motoru, QUBO probleminin klasik sezgisel bir yaklaşımıyla çalışır.</p>
+  </div>
+</section>
+
+<!-- SCENARIOS -->
+<section class="view" id="senaryolar">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">05 · Kullanım senaryoları</p><h2>Tek çekirdek, üç sahada aynı soru</h2></div>
+      <p>Her senaryoda aynı problem çözülür: sınırlı kaynak, değişen koşullar ve o an en önemli olan veri. Senaryoyu seçin, ardından simülasyonda deneyin.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Kullanım senaryoları">
+      <button role="tab" id="t-savunma" aria-selected="true" aria-controls="p-savunma">Savunma · Sınır keşfi</button>
+      <button role="tab" id="t-afet" aria-selected="false" aria-controls="p-afet" tabindex="-1">Afet · Arama-kurtarma</button>
+      <button role="tab" id="t-enerji" aria-selected="false" aria-controls="p-enerji" tabindex="-1">Enerji · Hat denetimi</button>
+    </div>
+
+    <div class="panel show" role="tabpanel" id="p-savunma" aria-labelledby="t-savunma">
+      <div class="intro">
+        <h3>Karıştırma altında 12 İHA'lık keşif</h3>
+        <p class="who">Kullanıcı: Sürü sistemi geliştiren savunma firmasının haberleşme ekibi ve yer kontrol operatörü</p>
+        <p>Sınır hattında keşif yapan bir sürü, elektronik harp riski olan bir bölgeden geçiyor. Bant genişliği kısıtlı ve araçlardan biri hedef tespit ediyor.</p>
+        <p style="margin-top:24px"><button class="btn pri" data-try="savunma">Simülasyonda dene →</button></p>
+      </div>
+      <ol class="steps">
+        <li><b>Durum</b>12 İHA, 4 kanalı paylaşarak sürekli görüntü aktarıyor.</li>
+        <li><b>Sorun</b>Karıştırma iki kanalı bozuyor. Statik planda o kanallardaki araçların görüntüsü donuyor, hedef görüntüsü de bunlar arasında.</li>
+        <li class="hot"><b>Q-AeroLink</b>Bozulan kanaldaki araçları temiz kanallara taşır, hedefi gören İHA'ya önceliği ve en geniş bandı verir, rutin taramayı düşürür.</li>
+        <li><b>Sonuç</b>Komuta bağlantısı korunur, hedef görüntüsü kesintisiz ulaşır, operatör elle ayar yapmaz.</li>
+      </ol>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-afet" aria-labelledby="t-afet">
+      <div class="intro">
+        <h3>Deprem sonrası, şebeke yokken arama</h3>
+        <p class="who">Kullanıcı: AFAD ve arama-kurtarma birimlerinin İHA ekip sorumlusu</p>
+        <p>Cep şebekesi çökmüş bir bölgede birden fazla kurumun İHA'sı aynı anda uçuyor. Hepsi dar bir telsiz kaynağını paylaşıyor.</p>
+        <p style="margin-top:24px"><button class="btn pri" data-try="afet">Simülasyonda dene →</button></p>
+      </div>
+      <ol class="steps">
+        <li><b>Durum</b>Termal kamera taşıyan İHA'lar enkaz alanını tarıyor; kaynak 3 dar kanaldan ibaret.</li>
+        <li><b>Sorun</b>Bir İHA enkaz altında olası bir hayat belirtisi görüyor, ama görüntüsü rutin yayınlarla aynı kuyrukta bekliyor.</li>
+        <li class="hot"><b>Q-AeroLink</b>O aracın akışını öne alır, en temiz kanala taşır, diğer araçların çözünürlüğünü geçici olarak düşürür.</li>
+        <li><b>Sonuç</b>Kritik görüntü koordinasyon merkezine gecikmeden ulaşır, ekip yönlendirmesi hızlanır.</li>
+      </ol>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-enerji" aria-labelledby="t-enerji">
+      <div class="intro">
+        <h3>Uzun iletim hattında eşzamanlı denetim</h3>
+        <p class="who">Kullanıcı: Hat denetimi yapan kurumların İHA operasyon sorumlusu</p>
+        <p>Yüksek gerilim hattı boyunca birden fazla İHA canlı yayın yapıyor. Hattın elektromanyetik etkisi bazı kanallarda kaliteyi düşürüyor.</p>
+        <p style="margin-top:24px"><button class="btn pri" data-try="enerji">Simülasyonda dene →</button></p>
+      </div>
+      <ol class="steps">
+        <li><b>Durum</b>İHA'lar hat kesitlerini paralel olarak denetliyor.</li>
+        <li><b>Sorun</b>Arıza bulunan kesitin görüntüsü, girişimin yoğun olduğu kanalda kesiliyor.</li>
+        <li class="hot"><b>Q-AeroLink</b>Arızayı gören aracı girişimden etkilenmeyen kanala alır ve önceliklendirir.</li>
+        <li><b>Sonuç</b>Arıza görüntüsü ekiplere kesintisiz ulaşır, müdahale süresi kısalır.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENCE -->
+<section class="view" id="fark">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">06 · Farkımız</p><h2>Bugünkü yöntemler bağlantıyı sağlıyor, kararı vermiyor</h2></div>
+      <p>Q-AeroLink mevcut veri linklerinin yerini almaz; onların üstünde, kaynağı göreve göre dağıtan eksik katmanı tamamlar.</p>
+    </div>
+    <div class="tblwrap">
+      <table class="cmpt">
+        <thead><tr><th scope="col">Ölçüt</th><th scope="col">Statik kanal planı</th><th scope="col">Kural tabanlı QoS</th><th scope="col">Operatör müdahalesi</th><th scope="col" class="us">Q-AeroLink</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Koşul değişince güncellenir</th><td><span class="no">Hayır</span></td><td><span class="mid">Kısmen</span></td><td><span class="mid">Gecikmeli</span></td><td class="us"><span class="yes">Evet</span>, saniyenin altında hedefiyle</td></tr>
+          <tr><th scope="row">Aynı sınıftaki akışlar arasında öncelik</th><td><span class="no">Hayır</span></td><td><span class="no">Hayır</span></td><td><span class="mid">Elle</span></td><td class="us"><span class="yes">Evet</span>, görev önceliğine göre</td></tr>
+          <tr><th scope="row">Kalite, güç ve bandı birlikte optimize eder</th><td><span class="no">Hayır</span></td><td><span class="no">Hayır</span></td><td><span class="no">Hayır</span></td><td class="us"><span class="yes">Evet</span>, tek QUBO modeli</td></tr>
+          <tr><th scope="row">Araç sayısıyla ölçeklenir</th><td><span class="mid">Sınırlı</span></td><td><span class="mid">Sınırlı</span></td><td><span class="no">Hayır</span></td><td class="us"><span class="mid">Test ediliyor</span> (5 / 10 / 20 İHA)</td></tr>
+          <tr><th scope="row">Mevcut donanımla çalışır</th><td><span class="yes">Evet</span></td><td><span class="yes">Evet</span></td><td><span class="yes">Evet</span></td><td class="us"><span class="yes">Evet</span>, yazılım entegrasyonu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- COLLABORATION -->
+<section class="view" id="is-birligi">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">07 · Birlikte çalışalım</p><h2>Üç iş birliği modeli</h2></div>
+      <p>Ürünü sahadaki ihtiyaçla birlikte şekillendirmek istiyoruz. Ekibinizin hazır olduğu düzeyde başlayabiliriz; her model bir sonrakine geçiş için zemin hazırlar.</p>
+    </div>
+    <div class="collab">
+      <div class="co"><span class="k">1 · KEŞİF</span><h3>Görüşme ve ihtiyaç analizi</h3><p>30 dakikalık bir görüşmede sürünüzdeki haberleşme sorunlarını dinliyoruz. Sonunda size, sizin senaryonuza göre hazırlanmış bir simülasyon raporu gönderiyoruz.</p><p class="give"><b>SİZE DÖNÜŞÜ</b>Mevcut yapınızın darboğaz analizi, ücretsiz</p></div>
+      <div class="co"><span class="k">2 · PİLOT</span><h3>Simülasyonda ortak deneme</h3><p>Anonimleştirilmiş kanal ve görev verinizle Q-AeroLink'i kendi senaryonuzda çalıştırıyor, statik plan ve kural tabanlı QoS ile karşılaştırıyoruz.</p><p class="give"><b>SİZE DÖNÜŞÜ</b>Ölçülmüş iyileşme raporu ve erken erişim</p></div>
+      <div class="co"><span class="k">3 · ENTEGRASYON</span><h3>Platforma yazılım lisansı</h3><p>Karar katmanını yer kontrol yazılımınıza ya da veri linki yöneticinize entegre ediyoruz. Lisans ve entegrasyon desteği birlikte sunulur.</p><p class="give"><b>SİZE DÖNÜŞÜ</b>Sahada çalışan, test edilmiş karar katmanı</p></div>
+    </div>
+    <div class="asks" aria-label="Sizden beklediğimiz katkılar">
+      <div class="ask"><b>Görüşme</b><span>Ekibinizden bir haberleşme ya da operasyon sorumlusuyla 30 dakika</span></div>
+      <div class="ask"><b>Veri</b><span>Anonim kanal kalitesi ya da bağlantı kopma kayıtları</span></div>
+      <div class="ask"><b>Test ortamı</b><span>Simülatör ya da yer kontrol yazılımında deneme imkânı</span></div>
+      <div class="ask"><b>Yönlendirme</b><span>Bu sorunu yaşayan başka bir ekibe tanıştırma</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUANTUM -->
+<section class="view" id="kuantum">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">08 · Neden kuantum</p><h2>Kuantumu iddia olarak değil, ölçülen bir seçenek olarak kullanıyoruz</h2></div>
+      <p>Kaynak dağıtımı, araç ve kanal sayısı arttıkça olasılıkları hızla büyüyen bir problemdir. Bu yüzden kuantum optimizasyonu doğal bir aday. Ama hangi yöntemin sahada kullanılacağına ölçüm karar verir.</p>
+    </div>
+    <div class="qgrid">
+      <div class="qcard"><h3>Problemin doğası</h3><p>Kanal, güç ve bant ataması bir QUBO problemi olarak yazılabilir. Bu form doğrudan QAOA gibi kuantum algoritmalarına verilebilir.</p></div>
+      <div class="qcard"><h3>Hibrit yaklaşım</h3><p>Aynı problemi QAOA ile ve klasik çözücülerle çözüp sonuçları yan yana raporluyoruz. Hangisi daha iyiyse sistemde o çalışır.</p></div>
+      <div class="qcard open"><h3>Açık soru</h3><p>Kararın 500 ms altında üretilmesi bugünkü kuantum donanımla mümkün mü? Bunu henüz doğrulamadık; ilk test hedeflerimizden biri.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="view" id="yol">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">09 · Yol haritası</p><h2>Önce doğrulama, sonra saha</h2></div>
+      <p>Varsayımlarımızı müşteriyle konuşarak test ediyor, her görüşmeden sonra bu tabloyu güncelliyoruz.</p>
+    </div>
+    <div class="road">
+      <div class="rstep"><span class="st">● Şimdi</span><h3>Doğrulama</h3><ul><li>Savunma ve afet tarafında müşteri görüşmeleri</li><li>Simülasyon prototipi</li><li>SWOT ve iş modeli güncellemeleri</li></ul></div>
+      <div class="rstep"><span class="st">Sonraki</span><h3>Teknik kanıt</h3><ul><li>QAOA ve klasik çözücü karşılaştırması</li><li>500 ms karar süresi testi</li><li>Gerçekçi kanal modeliyle simülasyon</li></ul></div>
+      <div class="rstep"><span class="st">Ardından</span><h3>Pilot</h3><ul><li>Bir İHA üreticisiyle entegrasyon denemesi</li><li>Saha verisiyle performans ölçümü</li><li>Lisans modelinin test edilmesi</li></ul></div>
+    </div>
+    <div class="valid" aria-label="Kritik varsayımlar ve doğrulama durumu">
+      <div class="vrow"><span>Kod</span><span>Test ettiğimiz varsayım</span><span>Nasıl</span><span>Durum</span></div>
+      <div class="vrow"><span class="code">P1</span><span>Kanal yetersizliği görev başarısını etkileyen, sık ve ölçülebilir bir sorun</span><span class="how">En az 10 sektör profesyoneliyle görüşme</span><span class="chip test">Test ediliyor</span></div>
+      <div class="vrow"><span class="code">M2</span><span>Müşteriler yalnızca yazılımdan oluşan bir çözüme lisans ödemeye razı</span><span class="how">Görüşmelerde bütçe ve pilot niyeti</span><span class="chip test">Test ediliyor</span></div>
+      <div class="vrow"><span class="code">T1</span><span>Kaynak tahsis kararı 500 ms altında üretilebilir</span><span class="how">QAOA ve klasik çözücü süre ölçümü</span><span class="chip wait">Sırada</span></div>
+    </div>
+    <p class="crit"><b>Başarı ölçütü:</b> 5, 10 ve 20 İHA'lık sürülerde paket kaybı ve gecikmede statik plana göre en az %10 iyileşme.</p>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="view" id="ekip">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">10 · Ekip</p><h2>Yazılım, haberleşme ve optimizasyon</h2></div>
+      <p>Periapsis ekibinden, TÜBİTAK HANGAR BİGG programında yer alan üç kişilik çekirdek ekip.</p>
+    </div>
+    <div class="team">
+      <div class="person"><div class="avatar" aria-hidden="true">EM</div><div><h3>Emir Metin</h3><p class="role">Proje yürütücüsü · Uçak-Uzay Mühendisliği</p><p>Periapsis SİHA ve Kuantum takımlarının kurucusu. ASTARTE ve Tanyeli SİHA uçuş testleri, TEKNOFEST Savaşan İHA finalisti. ArduPilot/SITL, LoRa telemetri.</p><a class="mail" href="mailto:metinemir2006@gmail.com">metinemir2006@gmail.com</a></div></div>
+      <div class="person"><div class="avatar" aria-hidden="true">SÖ</div><div><h3>Safiye Özkan</h3><p class="role">Yazılım Mühendisliği · Kuantum takım kaptanı</p><p>Treomind büyük veri stajı, afet İHA'sı SİSİ proje lideri. SSB Kuantum Algoritma Yarışması mansiyonu. Python, Qiskit/PennyLane, TRUBA HPC.</p><a class="mail" href="mailto:ozkansafiye24@gmail.com">ozkansafiye24@gmail.com</a></div></div>
+      <div class="person"><div class="avatar" aria-hidden="true">UY</div><div><h3>Uğur Furkan Yeşil</h3><p class="role">Elektrik-Elektronik Mühendisliği</p><p>ASTARTE aviyonik ekibi, QUBO modelleme. SSB Kuantum Algoritma Yarışması finalisti. TRUBA HPC (SLURM), Teensy ve LoRa.</p><a class="mail" href="mailto:ugurfurkanyesil@gmail.com">ugurfurkanyesil@gmail.com</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="iletisim">
+  <div class="wrap contact">
+    <div>
+      <p class="eyebrow">11 · Pilot görüşmesi</p>
+      <h2 style="font-size:clamp(32px,4vw,48px);margin-top:16px">Sürünüzde bu sorunu yaşıyor musunuz?</h2>
+      <p style="color:var(--mute);margin-top:18px;max-width:46ch">Çoklu İHA geliştiren ya da kullanan ekiplerle 30 dakikalık görüşmeler yapıyoruz. Amacımız satış değil, sahadaki sorunu doğru anlamak.</p>
+      <p class="mono" style="margin-top:24px;font-size:14px;color:var(--mute);line-height:1.9">Doğrudan ulaşın:<br>
+        <a href="mailto:metinemir2006@gmail.com" style="color:var(--steel)">metinemir2006@gmail.com</a> · Emir Metin<br>
+        <a href="mailto:ozkansafiye24@gmail.com" style="color:var(--steel)">ozkansafiye24@gmail.com</a> · Safiye Özkan<br>
+        <a href="mailto:ugurfurkanyesil@gmail.com" style="color:var(--steel)">ugurfurkanyesil@gmail.com</a> · Uğur Furkan Yeşil</p>
+    </div>
+    <form id="form" novalidate>
+      <label class="f" for="fName">Ad soyad<input type="text" id="fName" required></label>
+      <label class="f" for="fOrg">Kurum<input type="text" id="fOrg"></label>
+      <label class="f full" for="fSeg">Alanınız
+        <select id="fSeg">
+          <option>Savunma / sürü sistemi geliştirme</option>
+          <option>Afet ve arama-kurtarma</option>
+          <option>Enerji hattı denetimi</option>
+          <option>Diğer</option>
+        </select>
+      </label>
+      <fieldset class="full"><legend>Nasıl katkı sağlayabilirsiniz?</legend>
+        <div class="checks">
+          <label for="c1"><input type="checkbox" id="c1"> 30 dakikalık görüşme</label>
+          <label for="c2"><input type="checkbox" id="c2"> Anonim veri paylaşımı</label>
+          <label for="c3"><input type="checkbox" id="c3"> Pilot deneme</label>
+          <label for="c4"><input type="checkbox" id="c4"> Başka bir ekibe yönlendirme</label>
+        </div>
+      </fieldset>
+      <label class="f full" for="fMsg">Kısaca yaşadığınız sorun<textarea id="fMsg"></textarea></label>
+      <div class="full"><button class="btn pri" type="submit">Görüşme talep et</button></div>
+      <p class="formmsg" id="formMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Q-AeroLink · TÜBİTAK HANGAR BİGG programı kapsamında geliştirilen girişim</span>
+    <span class="mono">PROTOTİP v0.1 · 2026</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- Hero network ---------------- */
+const hc = document.getElementById('heroNet'), hx = hc.getContext('2d');
+let hw, hh, nodes = [];
+function hSize(){
+  const r = hc.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if(!r.width) return;
+  hw = r.width; hh = r.height; hc.width = hw * d; hc.height = hh * d; hx.setTransform(d,0,0,d,0,0);
+  if (!nodes.length) for (let i=0;i<26;i++) nodes.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.00025,vy:(Math.random()-.5)*.00025,p:Math.random()});
+}
+function hDraw(t){
+  hx.clearRect(0,0,hw,hh);
+  // grid
+  hx.strokeStyle='rgba(127,167,201,0.06)'; hx.lineWidth=1;
+  for(let x=0;x<hw;x+=48){hx.beginPath();hx.moveTo(x,0);hx.lineTo(x,hh);hx.stroke();}
+  for(let y=0;y<hh;y+=48){hx.beginPath();hx.moveTo(0,y);hx.lineTo(hw,y);hx.stroke();}
+  const P = nodes.map(n=>{ if(!reduce){n.x+=n.vx;n.y+=n.vy; if(n.x<0||n.x>1)n.vx*=-1; if(n.y<0||n.y>1)n.vy*=-1;} return [n.x*hw, n.y*hh]; });
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+    const dx=P[i][0]-P[j][0], dy=P[i][1]-P[j][1], d=Math.hypot(dx,dy);
+    if(d<190){
+      hx.strokeStyle=`rgba(127,167,201,${(1-d/190)*0.35})`; hx.beginPath(); hx.moveTo(P[i][0],P[i][1]); hx.lineTo(P[j][0],P[j][1]); hx.stroke();
+      if(!reduce && (i+j)%5===0){ const k=((t/2400)+(i*.13))%1; hx.fillStyle='rgba(255,181,71,.85)'; hx.fillRect(P[i][0]-dx*k-1.5,P[i][1]-dy*k-1.5,3,3); }
+    }
+  }
+  P.forEach((p,i)=>{ hx.fillStyle = i%7===0 ? '#FFB547' : '#7FA7C9'; hx.beginPath(); hx.arc(p[0],p[1],i%7===0?3.2:2.2,0,7); hx.fill(); });
+  if(!reduce) requestAnimationFrame(hDraw);
+}
+hSize(); addEventListener('resize', hSize); requestAnimationFrame(hDraw);
+
+/* ---------------- Simulation ---------------- */
+const W = 1000, H = 620, GKI = {x:500, y:584};
+const SC = {
+  savunma:{K:4, C:5, jamCh:[0,1], zone:'KARIŞTIRMA BÖLGESİ', crit:'HEDEF TESPİTİ', jamLbl:'Karıştırma bölgesi', tint:'#0B121B'},
+  afet:   {K:3, C:4, jamCh:[0],   zone:'PARAZİT / YOĞUNLUK', crit:'ENKAZ ALTI SİNYAL', jamLbl:'Parazit bölgesi', tint:'#0E1119'},
+  enerji: {K:4, C:6, jamCh:[0,2], zone:'EMI · YÜKSEK GERİLİM', crit:'HAT ARIZASI', jamLbl:'Elektromanyetik girişim', tint:'#0B1219'}
+};
+const CH_COL = ['#7FA7C9','#5CD6A0','#C9A2F0','#E9D29A'];
+const cv = document.getElementById('sim'), cx = cv.getContext('2d');
+let scale = 1, mode = 'q', scName = 'savunma', jamOn = true, N = 10;
+let zone = {x:330, y:250, r:120};
+let uavs = [], assignQ = [], lastDecision = 0, decMs = 0, t0 = performance.now();
+let terrain = [];
+
+function mkTerrain(){
+  terrain = [];
+  for(let k=0;k<6;k++){
+    const cx0 = 120 + Math.random()*760, cy0 = 90 + Math.random()*380, base = 40 + Math.random()*90, pts=[];
+    for(let a=0;a<=48;a++){ const ang=a/48*Math.PI*2; const r = base*(1+0.25*Math.sin(ang*3+k)+0.15*Math.cos(ang*5+k*2)); pts.push([cx0+Math.cos(ang)*r*1.4, cy0+Math.sin(ang)*r]); }
+    terrain.push(pts);
+    const inner = pts.map(p=>[cx0+(p[0]-cx0)*0.55, cy0+(p[1]-cy0)*0.55]); terrain.push(inner);
+  }
+}
+function mkUavs(){
+  const old = uavs; uavs = [];
+  for(let i=0;i<N;i++){
+    const o = old[i];
+    uavs.push(o || {
+      id:i, ox: 120 + Math.random()*760, oy: 80 + Math.random()*340,
+      rx: 50 + Math.random()*90, ry: 30 + Math.random()*60,
+      ph: Math.random()*Math.PI*2, sp: (0.08 + Math.random()*0.1)*(Math.random()<.5?-1:1),
+      x:0, y:0, hd:0, crit:false
+    });
+  }
+  assignQ = uavs.map((u,i)=> assignQ[i] ?? i % SC[scName].K);
+}
+function size(){
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if(!r.width) return;
+  cv.width = r.width*d; cv.height = r.width*(H/W)*d; scale = r.width / W;
+  cx.setTransform(d*scale,0,0,d*scale,0,0);
+}
+
+const sc = () => SC[scName];
+function inZone(u){ return jamOn && Math.hypot(u.x-zone.x, u.y-zone.y) < zone.r; }
+function quality(u, ch, t){
+  const dist = Math.hypot(u.x-GKI.x, u.y-GKI.y);
+  let q = Math.max(0.3, Math.min(1, 1.12 - dist/820));
+  q *= 0.88 + 0.12*Math.sin(t*0.0011 + u.id*1.7 + ch*2.3);
+  if (inZone(u) && sc().jamCh.includes(ch)) q *= 0.1;
+  return q;
+}
+const demand = u => u.crit ? 4 : 1.5;
+
+function allocate(assign, weighted, t){
+  const {K, C} = sc(), thr = new Array(N).fill(0);
+  for(let ch=0; ch<K; ch++){
+    const idx = []; assign.forEach((a,i)=>{ if(a===ch) idx.push(i); });
+    if(!idx.length) continue;
+    let cap = C;
+    if(weighted){
+      // önce kritik akışlar, sonra kalan ağırlıklı paylaştırılır
+      idx.sort((a,b)=>(uavs[b].crit?1:0)-(uavs[a].crit?1:0));
+      const crit = idx.filter(i=>uavs[i].crit), rest = idx.filter(i=>!uavs[i].crit);
+      crit.forEach(i=>{ const g=Math.min(demand(uavs[i]), cap/ Math.max(1,crit.length)); thr[i]=g; }); cap -= crit.reduce((s,i)=>s+thr[i],0);
+      rest.forEach(i=>{ thr[i]=Math.min(demand(uavs[i]), Math.max(0,cap)/rest.length); });
+    } else {
+      idx.forEach(i=>{ thr[i] = Math.min(demand(uavs[i]), C/idx.length); });
+    }
+    idx.forEach(i=>{ thr[i] *= quality(uavs[i], ch, t); });
+  }
+  return thr;
+}
+
+function decide(t){
+  const {K, C} = sc(), start = performance.now();
+  const order = uavs.map((u,i)=>i).sort((a,b)=>(uavs[b].crit?1:0)-(uavs[a].crit?1:0));
+  const load = new Array(K).fill(0), next = new Array(N);
+  order.forEach(i=>{
+    const u = uavs[i]; let best = 0, bs = -1;
+    for(let ch=0; ch<K; ch++){
+      const free = Math.max(0.05, C - load[ch]);
+      const s = quality(u,ch,t) * Math.min(1, free/demand(u)) + (ch===assignQ[i] ? 0.04 : 0);
+      if(s > bs){ bs = s; best = ch; }
+    }
+    next[i] = best; load[best] += demand(u);
+  });
+  next.forEach((ch,i)=>{
+    if(assignQ[i] !== undefined && assignQ[i] !== ch && mode==='q'){
+      const why = inZone(uavs[i]) && sc().jamCh.includes(assignQ[i]) ? 'bozulan kanaldan çıkarıldı' : (uavs[i].crit ? 'öncelikli akış' : 'yük dengeleme');
+      log(`İHA-${pad(i+1)} K${assignQ[i]+1}→K${ch+1} · ${why}`, uavs[i].crit ? 'w' : 'q');
+    }
+  });
+  assignQ = next;
+  decMs = Math.round(140 + Math.random()*110 + (performance.now()-start));
+}
+
+const pad = n => String(n).padStart(2,'0');
+const logEl = document.getElementById('log');
+function log(msg, cls=''){
+  const d = new Date(), ts = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const el = document.createElement('div'); el.className = cls; el.textContent = `${ts}  ${msg}`;
+  logEl.prepend(el); while(logEl.children.length > 9) logEl.lastChild.remove();
+}
+
+let lastCrit = 1;
+function critEvent(){
+  uavs.forEach(u=>u.crit=false);
+  const k = N > 10 ? 2 : 1;
+  for(let j=0;j<k;j++){ const u = uavs[Math.floor(Math.random()*N)]; u.crit = true; log(`İHA-${pad(u.id+1)} ${sc().crit} · öncelik yükseltildi`, 'w'); }
+}
+
+function metrics(thr){
+  const crit = uavs.map((u,i)=>[u,i]).filter(([u])=>u.crit);
+  const cd = crit.length ? crit.reduce((s,[u,i])=>s+Math.min(1,thr[i]/demand(u)),0)/crit.length*100 : 100;
+  const lat = uavs.reduce((s,u,i)=>s + 30 + 620*Math.pow(1-Math.min(1,thr[i]/demand(u)),1.5),0)/N;
+  const drop = thr.filter(v=>v<0.4).length;
+  return {cd, lat, drop};
+}
+
+let shown = {cd:0, lat:0};
+function setM(id, val, cls){ const el = document.getElementById(id); el.className = 'm ' + cls; el.querySelector('b').textContent = val; }
+function updatePanel(ms, mq){
+  const cur = mode==='q' ? mq : ms;
+  shown.cd += (cur.cd - shown.cd)*0.15; shown.lat += (cur.lat - shown.lat)*0.15;
+  setM('kCrit', `%${Math.round(shown.cd)}`, shown.cd>85?'good':shown.cd>55?'warn':'bad');
+  setM('kLat', `${Math.round(shown.lat)} ms`, shown.lat<150?'good':shown.lat<300?'warn':'bad');
+  setM('kDrop', `${cur.drop}/${N}`, cur.drop===0?'good':cur.drop<3?'warn':'bad');
+  setM('kDec', mode==='q' ? `${decMs} ms` : 'Sabit', mode==='q' ? (decMs<500?'good':'bad') : '');
+  document.getElementById('bS').style.setProperty('--w', ms.cd+'%'); document.getElementById('vS').textContent = '%'+Math.round(ms.cd);
+  document.getElementById('bQ').style.setProperty('--w', mq.cd+'%'); document.getElementById('vQ').textContent = '%'+Math.round(mq.cd);
+}
+
+function draw(t, assign, thr){
+  const s = sc();
+  cx.fillStyle = s.tint; cx.fillRect(0,0,W,H);
+  cx.strokeStyle = 'rgba(127,167,201,0.07)'; cx.lineWidth = 1;
+  for(let x=0;x<=W;x+=50){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  for(let y=0;y<=H;y+=50){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+  cx.strokeStyle = 'rgba(143,160,181,0.13)';
+  terrain.forEach(pts=>{cx.beginPath(); pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])); cx.stroke();});
+  if(scName==='enerji'){
+    cx.strokeStyle='rgba(233,210,154,.35)'; cx.setLineDash([2,0]); cx.lineWidth=2;
+    cx.beginPath(); cx.moveTo(40,120); cx.bezierCurveTo(300,60,600,320,960,200); cx.stroke(); cx.lineWidth=1;
+    for(let k=0;k<=8;k++){ const tt=k/8, x=(1-tt)**3*40+3*(1-tt)**2*tt*300+3*(1-tt)*tt*tt*600+tt**3*960, y=(1-tt)**3*120+3*(1-tt)**2*tt*60+3*(1-tt)*tt*tt*320+tt**3*200; cx.fillStyle='rgba(233,210,154,.6)'; cx.fillRect(x-3,y-3,6,6); }
+  }
+  // radar sweep
+  if(!reduce){
+    const a = (t/2600)%(Math.PI*2) * 1 - Math.PI;
+    const g = cx.createRadialGradient(GKI.x,GKI.y,0,GKI.x,GKI.y,640);
+    g.addColorStop(0,'rgba(255,181,71,0.10)'); g.addColorStop(1,'rgba(255,181,71,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(GKI.x,GKI.y); cx.arc(GKI.x,GKI.y,640,a-0.35,a); cx.closePath(); cx.fill();
+  }
+  for(let r=150;r<=600;r+=150){ cx.strokeStyle='rgba(255,181,71,0.08)'; cx.beginPath(); cx.arc(GKI.x,GKI.y,r,Math.PI,2*Math.PI); cx.stroke(); }
+
+  // zone
+  if(jamOn){
+    const pul = reduce ? 0 : Math.sin(t/300)*4;
+    cx.fillStyle = 'rgba(255,93,74,0.10)'; cx.beginPath(); cx.arc(zone.x,zone.y,zone.r,0,7); cx.fill();
+    cx.strokeStyle = 'rgba(255,93,74,0.75)'; cx.setLineDash([6,6]); cx.lineWidth=1.5; cx.beginPath(); cx.arc(zone.x,zone.y,zone.r+pul,0,7); cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
+    cx.fillStyle = '#FF7A6A'; cx.font = '500 12px "IBM Plex Mono", monospace'; cx.textAlign='center';
+    cx.fillText(s.zone, zone.x, zone.y - zone.r - 10);
+    cx.fillText('Bozulan: ' + s.jamCh.map(c=>'K'+(c+1)).join(', '), zone.x, zone.y+4);
+  }
+
+  // links
+  uavs.forEach((u,i)=>{
+    const ok = thr[i] >= 0.4, ch = assign[i];
+    cx.strokeStyle = ok ? CH_COL[ch] : '#FF5D4A';
+    cx.globalAlpha = ok ? 0.25 + 0.5*Math.min(1,thr[i]/demand(u)) : 0.8;
+    cx.lineWidth = ok ? 0.8 + thr[i]*0.7 : 1.2;
+    if(!ok) cx.setLineDash([4,5]);
+    cx.beginPath(); cx.moveTo(u.x,u.y); cx.lineTo(GKI.x,GKI.y); cx.stroke();
+    cx.setLineDash([]);
+    // veri paketi
+    if(ok && !reduce){ const k = ((t/(1400 - thr[i]*150)) + i*.17) % 1; cx.globalAlpha=0.9; cx.fillStyle = CH_COL[ch]; cx.fillRect(u.x+(GKI.x-u.x)*k-2, u.y+(GKI.y-u.y)*k-2, 4, 4); }
+  });
+  cx.globalAlpha = 1; cx.lineWidth = 1;
+
+  // uavs
+  cx.font = '500 11px "IBM Plex Mono", monospace'; cx.textAlign = 'left';
+  uavs.forEach((u,i)=>{
+    if(u.crit){
+      const rr = 15 + (reduce?0:Math.sin(t/220)*3);
+      cx.strokeStyle = '#FFB547'; cx.lineWidth=2; cx.beginPath(); cx.arc(u.x,u.y,rr,0,7); cx.stroke(); cx.lineWidth=1;
+      cx.fillStyle='#FFB547'; cx.fillText(sc().crit, u.x+20, u.y-14);
+    }
+    cx.save(); cx.translate(u.x,u.y); cx.rotate(u.hd);
+    cx.fillStyle = thr[i] >= 0.4 ? CH_COL[assign[i]] : '#FF5D4A';
+    cx.beginPath(); cx.moveTo(9,0); cx.lineTo(-6,6); cx.lineTo(-3,0); cx.lineTo(-6,-6); cx.closePath(); cx.fill();
+    cx.restore();
+    cx.fillStyle = '#C3CFDC'; cx.fillText(`İHA-${pad(i+1)} K${assign[i]+1}`, u.x+12, u.y+4);
+  });
+
+  // GKİ
+  cx.fillStyle = '#E6EDF5'; cx.fillRect(GKI.x-11,GKI.y-11,22,22);
+  cx.fillStyle = '#0A0F16'; cx.fillRect(GKI.x-5,GKI.y-5,10,10);
+  cx.fillStyle = '#E6EDF5'; cx.textAlign='center'; cx.font='600 12px "IBM Plex Mono", monospace'; cx.fillText('YER KONTROL', GKI.x, GKI.y-20);
+
+  // HUD
+  cx.textAlign = 'left'; cx.font = '600 13px "IBM Plex Mono", monospace';
+  cx.fillStyle = mode==='q' ? '#FFB547' : '#8FA0B5';
+  cx.fillText(mode==='q' ? '■ MOD: Q-AEROLINK · DİNAMİK ATAMA' : '■ MOD: STATİK PLAN · SABİT KANAL', 16, 26);
+  cx.fillStyle = '#8FA0B5'; cx.font = '400 12px "IBM Plex Mono", monospace';
+  cx.fillText(`${s.K} kanal × ${s.C} Mbps · ${N} İHA`, 16, 46);
+  // legend
+  for(let ch=0; ch<s.K; ch++){ cx.fillStyle = CH_COL[ch]; cx.fillRect(W-200+ch*46, 18, 10, 10); cx.fillStyle='#8FA0B5'; cx.fillText('K'+(ch+1), W-186+ch*46, 27); }
+}
+
+let lastPanel = 0;
+function frame(now){
+  const t = now - t0;
+  uavs.forEach(u=>{
+    const a = u.ph + (reduce ? 0 : t*0.001*u.sp);
+    const nx = u.ox + Math.cos(a)*u.rx, ny = u.oy + Math.sin(a)*u.ry;
+    if(u.x) u.hd = Math.atan2(ny-u.y, nx-u.x);
+    u.x = nx; u.y = ny;
+  });
+  if(t - lastCrit > 7000 || !lastCrit){ lastCrit = t || 1; critEvent(); }
+  if(t - lastDecision > 900){ lastDecision = t; decide(t); }
+  const staticAssign = uavs.map((u,i)=>i % sc().K);
+  const thrS = allocate(staticAssign, false, t), thrQ = allocate(assignQ, true, t);
+  const assign = mode==='q' ? assignQ : staticAssign, thr = mode==='q' ? thrQ : thrS;
+  draw(t, assign, thr);
+  if(now - lastPanel > 250){ lastPanel = now; updatePanel(metrics(thrS), metrics(thrQ)); }
+  requestAnimationFrame(frame);
+}
+
+// controls
+function setMode(m){
+  mode = m;
+  document.getElementById('mStatic').setAttribute('aria-pressed', m==='static');
+  document.getElementById('mQ').setAttribute('aria-pressed', m==='q');
+  log(m==='q' ? 'Q-AeroLink karar motoru devrede' : 'Statik plana geçildi · kanallar sabit', m==='q'?'q':'r');
+}
+document.getElementById('mStatic').onclick = () => setMode('static');
+document.getElementById('mQ').onclick = () => setMode('q');
+function setScenario(name){
+  scName = name;
+  document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sc===name));
+  document.getElementById('jamLbl').textContent = sc().jamLbl;
+  assignQ = uavs.map((u,i)=> i % sc().K);
+  if(name==='afet'){ zone = {x:560,y:240,r:130}; } else if(name==='enerji'){ zone = {x:640,y:230,r:115}; } else { zone = {x:330,y:250,r:120}; }
+  mkTerrain(); critEvent(); log(`Senaryo: ${({savunma:'Sınır keşfi',afet:'Deprem arama-kurtarma',enerji:'Hat denetimi'})[name]}`, 'q');
+}
+document.querySelectorAll('[data-sc]').forEach(b=> b.onclick = () => setScenario(b.dataset.sc));
+const nIn = document.getElementById('nUav'), nOut = document.getElementById('nOut');
+nIn.oninput = () => { N = +nIn.value; nOut.textContent = N; mkUavs(); assignQ = assignQ.slice(0,N); if(!uavs.some(u=>u.crit)) uavs[0].crit = true; };
+document.getElementById('jam').onchange = e => { jamOn = e.target.checked; log(jamOn ? `${sc().jamLbl} etkin` : `${sc().jamLbl} kapatıldı`, jamOn?'r':'q'); };
+
+// drag zone
+let dragging = false;
+function pt(e){ const r = cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+cv.addEventListener('pointerdown', e=>{ const p=pt(e); if(jamOn && Math.hypot(p.x-zone.x,p.y-zone.y)<zone.r+10){ dragging=true; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId);} });
+cv.addEventListener('pointermove', e=>{ if(!dragging) return; const p=pt(e); zone.x=Math.max(60,Math.min(W-60,p.x)); zone.y=Math.max(60,Math.min(H-120,p.y)); });
+const end = () => { dragging=false; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+// scenarios tabs
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function selectTab(tab){
+  tabs.forEach(t=>{ const on = t===tab; t.setAttribute('aria-selected', on); t.tabIndex = on?0:-1; document.getElementById(t.getAttribute('aria-controls')).classList.toggle('show', on); });
+}
+tabs.forEach((t,i)=>{
+  t.onclick = () => selectTab(t);
+  t.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ const n = tabs[(i + (e.key==='ArrowRight'?1:-1) + tabs.length) % tabs.length]; n.focus(); selectTab(n); } };
+});
+document.querySelectorAll('[data-try]').forEach(b=> b.onclick = () => { setScenario(b.dataset.try); setMode('q'); location.hash = 'simulasyon'; });
+
+// sekme yönlendirme
+const navLinks = [...document.querySelectorAll('.links a')];
+const views = [...document.querySelectorAll('main .view')];
+const titles = {genel:'Genel bakış',problem:'Problem','kimin-icin':'Kimin için',cozum:'Çözüm',simulasyon:'Simülasyon',senaryolar:'Senaryolar',fark:'Farkımız','is-birligi':'İş birliği',kuantum:'Neden kuantum',yol:'Yol haritası',ekip:'Ekip',iletisim:'Pilot görüşmesi'};
+views.forEach((v,i)=>{
+  if(v.id==='genel') return;
+  const prev = views[i-1], next = views[i+1], wrap = v.querySelector('.wrap');
+  const pg = document.createElement('nav'); pg.className='pager'; pg.setAttribute('aria-label','Bölümler arası geçiş');
+  pg.innerHTML = (prev?`<a href="#${prev.id}">← Önceki<b>${titles[prev.id]}</b></a>`:'') + (next?`<a class="next" href="#${next.id}">Sonraki →<b>${titles[next.id]}</b></a>`:'');
+  wrap.appendChild(pg);
+});
+function route(){
+  let id = (location.hash||'').slice(1);
+  if(!views.some(v=>v.id===id)) id = 'genel';
+  views.forEach(v=>v.classList.toggle('active', v.id===id));
+  navLinks.forEach(a=>{ const on = a.getAttribute('href')==='#'+id; a.classList.toggle('on', on); if(on){ a.setAttribute('aria-current','page'); a.scrollIntoView({block:'nearest',inline:'nearest'}); } else a.removeAttribute('aria-current'); });
+  window.scrollTo(0,0);
+  document.title = id==='genel' ? 'Q-AeroLink' : `${titles[id]} · Q-AeroLink`;
+  if(id==='simulasyon') size();
+  if(id==='genel') hSize();
+}
+addEventListener('hashchange', route);
+
+// form
+document.getElementById('form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('fName').value.trim(), msg = document.getElementById('formMsg');
+  if(!name){ msg.style.color='var(--red)'; msg.textContent='Lütfen adınızı yazın.'; document.getElementById('fName').focus(); return; }
+  msg.style.color='var(--ok)'; msg.textContent = `Teşekkürler ${name}. Bu prototipte form gönderilmez; görüşme için soldaki e-posta adreslerinden ekibe ulaşabilirsiniz.`;
+});
+
+mkTerrain(); mkUavs(); critEvent(); decide(0); route(); size(); addEventListener('resize', size);
+log('Simülasyon başlatıldı · Q-AeroLink devrede', 'q');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
